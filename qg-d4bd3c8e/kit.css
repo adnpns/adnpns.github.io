@@ -241,23 +241,23 @@ html.qk .p.forte .t b{color:var(--ink);font-weight:600}
    QG v2 partout (27/11) : sombre premium, Inter + Instrument Serif, cartes fines, halo orange.
    Même ergonomie que le QG du téléphone : barre latérale sur ordinateur, 4 onglets en bas sur téléphone.
    =================================================================================================== */
-html.qk:root,html.qk.qk-sombre:root{--bg:#09090a;--card:#151517;--card2:#1b1b1e;--ink:#f2f2f3;--fg:#f2f2f3;--mute:#a1a1a8;--mut:#a1a1a8;--tx3:#6b6b73;--line:#232327;--line2:#2e2e33;
+html.qk:not(.qk-mc):root,html.qk.qk-sombre:not(.qk-mc):root{--bg:#09090a;--card:#151517;--card2:#1b1b1e;--ink:#f2f2f3;--fg:#f2f2f3;--mute:#a1a1a8;--mut:#a1a1a8;--tx3:#6b6b73;--line:#232327;--line2:#2e2e33;
   --acc:#f2f2f3;--or:#ff7a2f;--ok:#4fd1a5;--alert:#2a1710;--doux:#1b1b1e;--void:#09090a;--alt:#151517;--soft:#a1a1a8;color-scheme:dark}
-html.qk:not(.qk-pv) body{background:radial-gradient(1100px 600px at 100% -10%,rgba(255,122,47,.10),transparent 60%),#09090a fixed!important;color:var(--ink)!important;
+html.qk:not(.qk-pv):not(.qk-mc) body{background:radial-gradient(1100px 600px at 100% -10%,rgba(255,122,47,.10),transparent 60%),#09090a fixed!important;color:var(--ink)!important;
   font:15px/1.55 Inter,system-ui,-apple-system,sans-serif!important;-webkit-font-smoothing:antialiased}
 html.qk:not(.qk-pv) main{max-width:880px}
-html.qk:not(.qk-pv) h1,html.qk:not(.qk-pv) .qk-quoi,.qk-pn h3,.qk-ph a b,.qk-docsbloc h2,.qk-brand{font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;letter-spacing:-.005em!important}
-html.qk:not(.qk-pv) h1{font-size:44px!important;line-height:1.08;margin:26px 0 8px;color:var(--ink)}
-html.qk:not(.qk-pv) h2{font:500 11px/1.4 Inter,system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx3)!important;border-top:0!important;padding-top:0!important;margin:34px 2px 12px!important}
-html.qk:not(.qk-pv) h3{color:var(--ink)}
-html.qk:not(.qk-pv) p,html.qk:not(.qk-pv) li,html.qk:not(.qk-pv) td{color:inherit}
-html.qk:not(.qk-pv) .card,html.qk:not(.qk-pv) .box,html.qk:not(.qk-pv) details.task,html.qk:not(.qk-pv) details.card,.qk-fiche,.qk-ligne,.qk-projet,.qk-doc,.qk-news,.qk-ma-ag,.qk-auto,.qk-tuile,.qk-choix,.qk-gestes>*{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px!important;color:var(--ink)}
+html.qk:not(.qk-pv):not(.qk-mc) h1,html.qk:not(.qk-pv):not(.qk-mc) .qk-quoi,.qk-pn h3,.qk-ph a b,.qk-docsbloc h2,.qk-brand{font-family:"Instrument Serif",Georgia,serif!important;font-weight:400!important;letter-spacing:-.005em!important}
+html.qk:not(.qk-pv):not(.qk-mc) h1{font-size:44px!important;line-height:1.08;margin:26px 0 8px;color:var(--ink)}
+html.qk:not(.qk-pv):not(.qk-mc) h2{font:500 11px/1.4 Inter,system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:var(--tx3)!important;border-top:0!important;padding-top:0!important;margin:34px 2px 12px!important}
+html.qk:not(.qk-pv):not(.qk-mc) h3{color:var(--ink)}
+html.qk:not(.qk-pv):not(.qk-mc) p,html.qk:not(.qk-pv):not(.qk-mc) li,html.qk:not(.qk-pv):not(.qk-mc) td{color:inherit}
+html.qk:not(.qk-pv):not(.qk-mc) .card,html.qk:not(.qk-pv):not(.qk-mc) .box,html.qk:not(.qk-pv):not(.qk-mc) details.task,html.qk:not(.qk-pv):not(.qk-mc) details.card,.qk-fiche,.qk-ligne,.qk-projet,.qk-doc,.qk-news,.qk-ma-ag,.qk-auto,.qk-tuile,.qk-choix,.qk-gestes>*{background:var(--card)!important;border:1px solid var(--line)!important;border-radius:18px!important;color:var(--ink)}
 .qk-ligne,.qk-doc{border-radius:12px!important}
-html.qk:not(.qk-pv) table{border-color:var(--line)}html.qk:not(.qk-pv) th,html.qk:not(.qk-pv) td{border-color:var(--line)!important}
-html.qk:not(.qk-pv) input,html.qk:not(.qk-pv) select,html.qk:not(.qk-pv) textarea{background:var(--card2);color:var(--ink);border-color:var(--line2)}
-.qk-fiche input[type=checkbox],.qk-ligne input,.qk-auj input,html.qk:not(.qk-pv) input[type=checkbox]{accent-color:var(--ok)}
-.qk-btn,html.qk:not(.qk-pv) a.btn.ghost,html.qk:not(.qk-pv) .btn:not(.fill):not(a.btn){background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--ink)!important;border-radius:10px!important;font:500 13px/1.2 Inter,sans-serif!important}
-.qk-btn.plein,html.qk:not(.qk-pv) a.btn,html.qk:not(.qk-pv) .btn.fill{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+html.qk:not(.qk-pv):not(.qk-mc) table{border-color:var(--line)}html.qk:not(.qk-pv):not(.qk-mc) th,html.qk:not(.qk-pv):not(.qk-mc) td{border-color:var(--line)!important}
+html.qk:not(.qk-pv):not(.qk-mc) input,html.qk:not(.qk-pv):not(.qk-mc) select,html.qk:not(.qk-pv):not(.qk-mc) textarea{background:var(--card2);color:var(--ink);border-color:var(--line2)}
+.qk-fiche input[type=checkbox],.qk-ligne input,.qk-auj input,html.qk:not(.qk-pv):not(.qk-mc) input[type=checkbox]{accent-color:var(--ok)}
+.qk-btn,html.qk:not(.qk-pv):not(.qk-mc) a.btn.ghost,html.qk:not(.qk-pv):not(.qk-mc) .btn:not(.fill):not(a.btn){background:var(--card)!important;border:1px solid var(--line2)!important;color:var(--ink)!important;border-radius:10px!important;font:500 13px/1.2 Inter,sans-serif!important}
+.qk-btn.plein,html.qk:not(.qk-pv):not(.qk-mc) a.btn,html.qk:not(.qk-pv):not(.qk-mc) .btn.fill{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 .qk-fiche.qk-premiere{border:1px solid var(--line2)!important;background:radial-gradient(120% 140% at 100% 100%,rgba(255,122,47,.18),transparent 55%),var(--card)!important}
 .qk-pq b,.qk-news-k,.qk-auto-q{color:var(--or)!important}
 .qk-barre i,.qk-gb i{background:linear-gradient(90deg,#ff7a2f,#ffb36b)!important}
@@ -307,11 +307,11 @@ html.qk:not(.qk-pv) input,html.qk:not(.qk-pv) select,html.qk:not(.qk-pv) textare
   .qk-tabs a.on{color:#f2f2f3!important}
   html.qk:not(.qk-pv) main{padding-bottom:110px!important}
   html.qk:not(.qk-pv) #qk-toast{bottom:92px}
-  html.qk:not(.qk-pv) h1{font-size:36px!important}
+  html.qk:not(.qk-pv):not(.qk-mc) h1{font-size:36px!important}
 }
 /* même police partout dans le contenu (les pages MC avaient Courier) ; titres h1 en serif */
-html.qk:not(.qk-pv) main *:not(h1):not(.qk-quoi):not(code):not(pre):not(kbd){font-family:inherit!important}
-html.qk:not(.qk-pv) main{font-family:Inter,system-ui,-apple-system,sans-serif}
+html.qk:not(.qk-pv):not(.qk-mc) main *:not(h1):not(.qk-quoi):not(code):not(pre):not(kbd){font-family:inherit!important}
+html.qk:not(.qk-pv):not(.qk-mc) main{font-family:Inter,system-ui,-apple-system,sans-serif}
 .qk-side a.qk-sous{padding:6px 10px 6px 34px;font-size:13px}.qk-side a.qk-sous i{font-size:11px}
 
 /* 29/11 (règle d'Adrien) : les pages Mauvais Cabots gardent la DA MC (crème, rouge, Courier Prime), seul le cadre (menu, onglets) vient du QG */
