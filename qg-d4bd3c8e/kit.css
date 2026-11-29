@@ -313,3 +313,16 @@ html.qk:not(.qk-pv) input,html.qk:not(.qk-pv) select,html.qk:not(.qk-pv) textare
 html.qk:not(.qk-pv) main *:not(h1):not(.qk-quoi):not(code):not(pre):not(kbd){font-family:inherit!important}
 html.qk:not(.qk-pv) main{font-family:Inter,system-ui,-apple-system,sans-serif}
 .qk-side a.qk-sous{padding:6px 10px 6px 34px;font-size:13px}.qk-side a.qk-sous i{font-size:11px}
+
+/* 29/11 (règle d'Adrien) : les pages Mauvais Cabots gardent la DA MC (crème, rouge, Courier Prime), seul le cadre (menu, onglets) vient du QG */
+html.qk.qk-mc:root,html.qk.qk-mc.qk-sombre:root{--bg:#F0EBE5;--card:#fffdf9;--ink:#141414;--fg:#141414;--mute:#5c5650;--mut:#5c5650;--soft:#5c5650;--line:#ddd3c8;--acc:#D60702;--or:#D60702;--alert:#fff1d6;--doux:#f7f2ec;--red:#D60702;color-scheme:light}
+@media (prefers-color-scheme:dark){html.qk.qk-mc:root{--bg:#F0EBE5;--card:#fffdf9;--ink:#141414;--fg:#141414;--mute:#5c5650;--mut:#5c5650;--line:#ddd3c8;--acc:#D60702;--or:#D60702;--alert:#fff1d6;--doux:#f7f2ec;color-scheme:light}}
+html.qk.qk-mc body{background:#F0EBE5;color:#141414;font:16px/1.5 -apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif}
+html.qk.qk-mc h1,html.qk.qk-mc h2,html.qk.qk-mc h3{font-family:"Courier Prime",ui-monospace,Menlo,monospace;text-transform:none;letter-spacing:0}
+html.qk.qk-mc h1{font-size:1.6rem;font-weight:700;line-height:1.15}
+html.qk.qk-mc h2{font-size:1.1rem;font-weight:700;color:#D60702;border-top:1px solid #ddd3c8}
+html.qk.qk-mc a{color:#D60702}
+html.qk.qk-mc .card,html.qk.qk-mc .box{border-radius:10px}
+html.qk.qk-mc blockquote.copy{border-left:3px solid #D60702}
+html.qk.qk-mc button.cp{background:#141414;color:#fff;border:0}
+html.qk.qk-mc a.act-btn{color:#fff}
