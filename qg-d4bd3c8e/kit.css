@@ -326,3 +326,13 @@ html.qk.qk-mc .card,html.qk.qk-mc .box{border-radius:10px}
 html.qk.qk-mc blockquote.copy{border-left:3px solid #D60702}
 html.qk.qk-mc button.cp{background:#141414;color:#fff;border:0}
 html.qk.qk-mc a.act-btn{color:#fff}
+
+/* 📰 Les news (01/12) */
+.qk-nw-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}.qk-nw-tabs::-webkit-scrollbar{display:none}
+.qk-nw-tabs button{flex:none;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:999px;padding:7px 13px;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.qk-nw-tabs button.on{background:var(--ink);color:var(--bg,#111);border-color:var(--ink)}
+.qk-nw .qk-news-t{margin-top:0}.qk-nw .qk-news-t li:first-child{border-top:0}
+.qk-nw-src{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)!important}
+.qk-nw-note{padding:0 0 10px;margin:0 0 6px;border-bottom:1px solid var(--line)}.qk-nw-note p{-webkit-line-clamp:unset!important;display:block!important;color:var(--ink)!important}
+.qk-nw-o{display:inline!important;font-size:15px!important;margin-right:6px}
+.qk-nw-plus{margin-top:6px}

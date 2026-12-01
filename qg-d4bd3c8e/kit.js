@@ -440,6 +440,7 @@
     if (bits.length) zone.appendChild(el("p", "qk-faits", bits.join(" · ") + " aujourd'hui"));
     if (r && r.t && r.dj.length + r.autres.length > 1) { var cb = el("button", "qk-lienbtn", "Choisir moi-même"); cb.onclick = feuilleChoix; zone.appendChild(cb); }
     blocMatin(zone, r);
+    blocNews(zone);
     var g = el("div", "qk-gestes");
     g.innerHTML = '<button data-g="tete"><span>💭</span>Noter une idée</button><button data-g="projets"><span>🗂</span>Mes projets</button>'
       + '<a href="' + C.qg + 'documents.html"><span>📄</span>Documents</a>';
@@ -479,6 +480,7 @@
         return;
       }
       var pol = /^🇫🇷/.test(tt), mode = /^👗/.test(tt); if (!pol && !mode) return;
+      if (fluxNews()) return; // depuis le 01/12 : les news viennent des flux RSS (bloc « 📰 Les news »)
       var doc = (pol ? PAGE_POL : PAGE_MODE), act = (n.actions || []).filter(function (a) { return /claude\.ai\/artifact\//.test(a.url || ""); })[0];
       if (act && !/TeKrzqy1jcA9y7VxLuzQM1|R78HQZcP7fUyvSZ2byt8vV/.test(act.url)) doc = act.url;
       var src = /^https?:/.test(n.click || "") ? n.click : "", titres = (n.titres || []).filter(function (x) { return x && x.t; }).slice(0, 6);
@@ -496,15 +498,57 @@
     s.innerHTML = h; zone.appendChild(s);
   }
 
+  // ---------- « 📰 Les news » (01/12) : politique, mode, IA lus dans les flux RSS par qg/News.js toutes les 2 h ----------
+  // + « news/ia_note » (ce que les nouveautés IA changent pour Adrien) et « news/outils » (outils à tester), écrits par la veille du lundi.
+  function jsonEtat(k) { try { var v = ETAT.etat && ETAT.etat[k]; return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function fluxNews() { var f = jsonEtat("news/flux"); return f && f.rub ? f : null; }
+  function ilYa(d) {
+    if (!d) return ""; var m = Math.round((Date.now() - d) / 60000);
+    return m < 60 ? "il y a " + Math.max(m, 1) + " min" : m < 1440 ? "il y a " + Math.round(m / 60) + " h" : m < 2880 ? "hier" : "il y a " + Math.round(m / 1440) + " j";
+  }
+  var RUBS = [["pol", "🇫🇷 Politique"], ["mode", "👗 Mode"], ["ia", "🤖 IA"], ["outils", "🧪 À tester"]];
+  function blocNews(zone) {
+    var f = fluxNews(); if (!f) return;
+    var note = jsonEtat("news/ia_note"), outils = jsonEtat("news/outils");
+    var s = el("section", "qk-matin qk-nw"), cur = lsGet("news_onglet") || "pol", tout = false;
+    function dessine() {
+      var aOutils = outils && outils.items && outils.items.length;
+      if (cur === "outils" && !aOutils) cur = "pol";
+      var h = '<p class="qk-ma-k"><span>📰 Les news</span>mis à jour ' + ilYa(new Date(f.maj).getTime()) + '</p><div class="qk-nw-tabs">'
+        + RUBS.filter(function (r) { return r[0] !== "outils" || aOutils; })
+          .map(function (r) { return '<button data-r="' + r[0] + '"' + (r[0] === cur ? ' class="on"' : "") + ">" + r[1] + "</button>"; }).join("") + '</div><div class="qk-news">';
+      if (cur === "outils") {
+        h += '<span class="qk-news-k">Repérés par la veille du ' + esc(outils.date || "") + '</span><ul class="qk-news-t">' + outils.items.map(function (o) {
+          return '<li><a target="_blank" rel="noopener" href="' + esc(o.url) + '"><b class="qk-nw-o">' + esc(o.nom) + "</b></a>" + esc(o.pourquoi || "")
+            + (o.tache ? ' <a class="qk-nw-src" href="#t-' + esc(o.tache) + '">→ la tâche</a>' : "") + "</li>";
+        }).join("") + "</ul>";
+      } else {
+        if (cur === "ia" && note && note.texte) h += '<div class="qk-nw-note"><span class="qk-news-k">Ce que ça change pour toi · ' + esc(note.date || "") + "</span><p>" + esc(note.texte) + "</p></div>";
+        var l = (f.rub[cur] || []).slice(0, tout ? 10 : 5);
+        h += '<ul class="qk-news-t">' + l.map(function (x) {
+          return '<li><a target="_blank" rel="noopener" href="' + esc(x.url) + '">' + esc(x.t) + '</a><small class="qk-nw-src">' + esc([x.s, ilYa(x.d)].filter(Boolean).join(" · ")) + "</small></li>";
+        }).join("") + "</ul>";
+        if (!tout && (f.rub[cur] || []).length > 5) h += '<button class="qk-lienbtn qk-nw-plus">Voir plus</button>';
+      }
+      s.innerHTML = h + "</div>";
+      s.querySelectorAll("[data-r]").forEach(function (b) { b.onclick = function () { cur = b.dataset.r; tout = false; lsSet("news_onglet", cur); dessine(); }; });
+      var p = s.querySelector(".qk-nw-plus"); if (p) p.onclick = function () { tout = true; dessine(); };
+    }
+    dessine(); zone.appendChild(s);
+  }
+
   // ---------- « Ce qui tourne tout seul » : toutes les automatisations, au même endroit ----------
   // [quand, emoji, nom, ce que ça fait, où ça arrive, "on" | "off"]. À tenir à jour quand une automatisation change.
   var AUTOS = [
     ["En continu", [
       ["toujours allumé", "✏️", "Éditeur du portfolio", "Démarre avec le Mac et redémarre tout seul s'il s'arrête : le bouton « Éditeur du portfolio » des tâches ouvre toujours http://localhost:8802 (sur le Mac seulement). Lanceur : com.adn.portfolio-editeur.", "💻 localhost:8802", "on"],
       ["toutes les 3 min", "🏠", "Agent immobilier", "Cherche sur Bien'ici, Geolocaux, Paris Commerces, In'li et lit tes alertes Leboncoin/PAP. 3 recherches : local boutique (3e surtout, puis 4e, 1er, 2e, 10e), local crèche Mauvais Cabots (1er-4e, 9e-12e, 18e-20e, atypique, près d'un parc), appart plus tard (mêmes zones + proche banlieue nord/est). Note chaque annonce sur 10. Les mails d'alerte sont rangés dans Gmail (Immo/Boutique, Immo/Crèche, Immo/Appart), jamais dans la boîte de réception. Tourne sur le Mac (immo-agent/).", "📲 1 résumé max par demi-journée et par recherche, seulement ≥ 8/10 (rien pour l'appart)", "on"]]],
+    ["Toutes les 2 h", [
+      ["toutes les 2 h", "📰", "Les news", "Politique (Le Monde, franceinfo, Libération), mode (Vogue, M le Monde, WWD, Highsnobiety, Google Actualités) et IA (nouvelles versions de Claude Code, OpenAI, Google Actualités sur Claude et ChatGPT). Le script du QG lit directement les journaux : ni Claude ni le Mac, donc ça ne tombe pas en panne et ça ne coûte rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque matin", [
       ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1. Prépare aussi la news politique et la news mode du jour.", "📲 3 notifs · QG « Ce matin »", "on", "brief"],
-      ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"]]],
+      ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"],
+      ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde).", "📲 Notif (seulement ces jours-là)", "on"]]],
     ["Chaque soir", [
       ["21 h", "🌙", "Bilan du soir", "Du dimanche au jeudi : ce qui a avancé, ce qui a coincé, ta priorité de demain. Ta réponse est rangée dans ton Journal. Range aussi les mails « Lecture ».", "✉️ Mail", "on"]]],
     ["Chaque lundi", [
