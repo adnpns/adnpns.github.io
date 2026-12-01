@@ -256,7 +256,7 @@
     (f.textes || []).forEach(function (x) { c += (x.titre ? '<p class="qk-st">' + esc(x.titre) + "</p>" : "") + '<pre class="qk-texte">' + esc(x.texte) + '</pre><div class="qk-acts">' + boutonsTexte(x) + "</div>"; });
     var lk = f.liens.concat(liensAuto(t)).map(function (l) { return '<a class="qk-btn" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(l.label) + "</a>"; });
     (t.liens || []).forEach(function (k) { var pp = C.projets[k]; if (pp && k !== t.projet) lk.push('<a class="qk-btn" href="' + pp.url + '">Fait avancer : ' + esc(pp.nom) + " →</a>"); });
-    if (String(C.page).indexOf("mc/")) lk.unshift('<a class="qk-btn plein" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '">🤝 Faire avec Claude</a>');
+    if (String(C.page).indexOf("mc/")) lk.unshift('<a class="qk-btn plein" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '" data-app="' + esc(appClaude(t)) + '">🤝 Faire avec Claude</a>');
     if (surQG && p.url) lk.push('<a class="qk-btn" href="' + urlTache(t) + '">' + (EMO[t.projet] || "") + " Page " + esc(p.nom) + " →</a>");
     if (lk.length) c += '<div class="qk-acts">' + lk.join("") + "</div>";
     if (!c) c = p.url ? '<div class="qk-acts"><a class="qk-btn plein" href="' + urlTache(t) + '">Ouvrir le mode d\'emploi →</a></div>' : '<p class="qk-vide">Pas de mode d\'emploi pour celle-ci. Fais-la à ta façon.</p>';
@@ -591,7 +591,7 @@
       + (mp ? '<p class="qk-pas"><b>' + mp.lab + "</b>" + esc(couper(mp.txt, 160)) + "</p>" : "")
       + '<p class="qk-rassure">Tu n\'as pas à finir. Quand le cercle est vide, tu peux t\'arrêter.</p>'
       + '<button class="qk-go">✓ C\'est fait</button>'
-      + '<div class="qk-2">' + (String(C.page).indexOf("mc/") ? '<a class="qk-claude" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '">🤝 Avec Claude</a>' : "")
+      + '<div class="qk-2">' + (String(C.page).indexOf("mc/") ? '<a class="qk-claude" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '" data-app="' + esc(appClaude(t)) + '">🤝 Avec Claude</a>' : "")
       + '<button class="qk-voir">Comment faire</button><button class="qk-stop">J\'arrête</button></div>';
     $(".qk-go", h).onclick = function () { finMinuteur(); faire(t, h); };
     $(".qk-voir", h).onclick = function () { if (ficheVide(t) && (C.projets[t.projet] || {}).url) location.href = urlTache(t); else feuilleFiche(t); };
@@ -618,7 +618,33 @@
   }
   setInterval(function () { var h = document.querySelector(".qk-chrono"), m = lsGet("minuteur"); if (h && m && !document.hidden) tic(h, m); }, 1000);
   // ---------- faire avec Claude : la tâche déjà expliquée, une étape à la fois ----------
-  function urlClaude(t) {
+  // 01/12 : le bouton ouvre l'APP Claude (Mac : onglet Code dans projet-test ; iPhone : app Claude), le site web reste en secours.
+  var DOSSIER_CLAUDE = "/Users/adnpns/Documents/09_Projets Claude/projet-test";
+  function appareil() {
+    var u = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "ios";
+    return /Macintosh|Mac OS X/.test(u) ? "mac" : "";
+  }
+  function appClaude(t) {
+    var a = appareil(); if (!a) return "";
+    var q = encodeURIComponent(couper(texteClaude(t), 12000));
+    return "claude://code/new?q=" + q + (a === "mac" ? "&folder=" + encodeURIComponent(DOSSIER_CLAUDE) : "");
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-app]"), app = a && a.getAttribute("data-app");
+    if (!app || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    var web = a.href, parti = false, fin = function () { parti = true; };
+    window.addEventListener("blur", fin, { once: true });
+    document.addEventListener("visibilitychange", fin, { once: true });
+    location.href = app;
+    setTimeout(function () { // l'app n'a pas pris la main : on ouvre le site
+      window.removeEventListener("blur", fin); document.removeEventListener("visibilitychange", fin);
+      if (!parti && !document.hidden) window.open(web, "_blank", "noopener") || (location.href = web);
+    }, 1600);
+  }, true);
+  function urlClaude(t) { return "https://claude.ai/new?q=" + encodeURIComponent(couper(texteClaude(t), 1800)); }
+  function texteClaude(t) {
     var f = t.fiche || {}, p = C.projets[t.projet] || {}, l = [
       "Fais cette tâche avec moi, pas à pas : une toute petite étape à la fois, une seule question à la fois, en français très simple. "
       + "J'ai du mal à démarrer et je stresse vite : rassure-moi, commence par le plus petit geste possible, et prépare toi-même ce qui peut l'être (messages, calculs).",
@@ -628,7 +654,7 @@
     if (liste(f.deja).length) l.push("Déjà fait : " + liste(f.deja).map(sansBalises).join(" ; "));
     if (liste(f.etapes).length) l.push("Étapes prévues : " + liste(f.etapes).map(sansBalises).join(" ; "));
     if (t.note) l.push("Ma note : " + t.note);
-    return "https://claude.ai/new?q=" + encodeURIComponent(couper(l.join("\n"), 1800));
+    return l.join("\n");
   }
   function geler(t, oui) { var f = {}; for (var k in (t.fiche || {})) f[k] = t.fiche[k]; if (oui) f.congele = true; else delete f.congele; changerTache(t, { fiche: f }); }
   function appliquer(t, s) {
