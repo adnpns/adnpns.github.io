@@ -447,6 +447,7 @@
     $('[data-g="tete"]', g).onclick = feuilleTete; $('[data-g="projets"]', g).onclick = feuilleProjets;
     zone.appendChild(g);
     zone.appendChild(el("a", "qk-lienbtn qk-auto-lien", "⚙️ Ce qui tourne tout seul")).href = C.qg + "auto.html";
+    blocPush(zone);
     var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul && !lsGet("pwa_vu")) {
       var ins = el("div", "qk-install", '<span>📲</span><p>Mets le QG sur ton écran d\'accueil : touche <b>Partager</b> puis <b>Sur l\'écran d\'accueil</b>. Tu tapes le code une dernière fois.</p><button aria-label="Fermer">✕</button>');
@@ -537,6 +538,39 @@
     dessine(); zone.appendChild(s);
   }
 
+  // ---------- 01/12 : notifs du QG (Web Push). L'abonnement est rangé dans « push/abos », les routines envoient avec la clé VAPID ----------
+  var VAPID = "BNk22N-3NtIoC-qWGmxAEpfNZ9j_YnYyva7ytDD52ZdPrxF-iQOiCpP-y3hjj6foavdb2blLQdYiZd1b5IxXlTU";
+  function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); var r = atob(s + "===".slice((s.length + 3) % 4)), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function swQG() { return navigator.serviceWorker.register(C.qg + "sw.js", { scope: C.qg }); }
+  function enregistrerAbo(sub) {
+    var abos = jsonEtat("push/abos") || [], j = sub.toJSON(), id = (navigator.userAgent.match(/iPhone|iPad|Mac|Android|Windows/) || ["appareil"])[0];
+    abos = abos.filter(function (a) { return a.endpoint !== j.endpoint; }); abos.push({ endpoint: j.endpoint, keys: j.keys, app: id, le: jour() });
+    ETAT.etat["push/abos"] = JSON.stringify(abos); envoyer({ action: "etat", k: "push/abos", v: JSON.stringify(abos) });
+  }
+  function blocPush(zone) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || location.host !== "adrienpons.com") return;
+    if (window.Notification && Notification.permission === "granted") {
+      // déjà autorisé : on s'assure que l'abonnement de cet appareil est bien rangé
+      swQG().then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); })
+        .then(function (s) { var ok = (jsonEtat("push/abos") || []).some(function (a) { return a.endpoint === s.endpoint; }); if (!ok) enregistrerAbo(s); }).catch(function () {});
+      return;
+    }
+    if (window.Notification && Notification.permission === "denied") return;
+    var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul) return; // sur iPhone, seulement depuis l'appli de l'écran d'accueil
+    var b = el("button", "qk-lienbtn", "🔔 Activer les notifs du QG");
+    b.onclick = function () {
+      b.textContent = "…";
+      Notification.requestPermission().then(function (p) {
+        if (p !== "granted") throw new Error("refus");
+        return swQG().then(function () { return navigator.serviceWorker.ready; })
+          .then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); });
+      }).then(function (s) { enregistrerAbo(s); b.remove(); toast("Notifs activées ✓"); })
+        .catch(function () { b.textContent = "🔕 Notifs refusées (Réglages > Notifications > QG)"; });
+    };
+    zone.appendChild(b);
+  }
+
   // ---------- « Ce qui tourne tout seul » : toutes les automatisations, au même endroit ----------
   // [quand, emoji, nom, ce que ça fait, où ça arrive, "on" | "off"]. À tenir à jour quand une automatisation change.
   var AUTOS = [
@@ -546,13 +580,12 @@
     ["Toutes les 2 h", [
       ["toutes les 2 h", "📰", "Les news", "Politique (Le Monde, franceinfo, Libération), mode (Vogue, M le Monde, WWD, Highsnobiety, Google Actualités) et IA (nouvelles versions de Claude Code, OpenAI, Google Actualités sur Claude et ChatGPT). Le script du QG lit directement les journaux : ni Claude ni le Mac, donc ça ne tombe pas en panne et ça ne coûte rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque matin", [
-      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1. Prépare aussi la news politique et la news mode du jour.", "📲 3 notifs · QG « Ce matin »", "on", "brief"],
-      ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"],
+      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1 et l'affiche en haut du QG. Les news, elles, viennent des flux (📰).", "🔔 1 notif du QG · « Ce matin »", "on", "brief"],
       ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde).", "📲 Notif (seulement ces jours-là)", "on"]]],
     ["Chaque soir", [
       ["21 h", "🌙", "Bilan du soir", "Du dimanche au jeudi : ce qui a avancé, ce qui a coincé, ta priorité de demain. Ta réponse est rangée dans ton Journal. Range aussi les mails « Lecture ».", "✉️ Mail", "on"]]],
     ["Chaque lundi", [
-      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail (seulement s'il y a du nouveau)", "on"],
+      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail + 🔔 notif du QG (seulement s'il y a du nouveau)", "on"],
       ["9 h", "💶", "Point finances", "Te demande tes encaissements de la semaine, puis calcule ce que chaque activité a rapporté.", "📲 Notif", "on"],
       ["9 h", "✍️", "Article + post LinkedIn", "Prépare l'article de la semaine pour adrienpons.com. Rien n'est publié sans ton OK.", "💻 Mac allumé", "on"],
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
