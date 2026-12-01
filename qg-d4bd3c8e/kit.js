@@ -108,7 +108,7 @@
     ["instagram-f5d0d940.html", "◎", "Instagram"], ["visibilite-20414c5a.html", "↗", "Référencement"], ["partenariats-163bb299.html", "✦", "Partenariats"], ["strategie-071d688b.html", "▦", "Stratégie"]];
   // Chiens & éducation (27/11) : fiches chiens (Drive 02 CHIENS), Dog Intelligence (appli locale du Mac, port 8830), vue client Minerva
   var MCX = [["https://drive.google.com/drive/folders/1V-KmKQtgJhKKXo36rsDgM6tl0IXU9845", "🐕", "Fiches chiens"],
-    ["http://localhost:8830/", "🧠", "Dog Intelligence"], ["minerva-rdv-42bb7ac2.html", "🐶", "Minerva · éducation & RDV"], ["chien-minerva-df2e3e1d.html", "🐾", "Minerva · vue client"]];
+    ["http://localhost:8830/", "🧠", "Dog Intelligence"], ["minerva-rdv-42bb7ac2.html", "🐶", "Minerva · éducation & RDV"], ["chien-minerva-df2e3e1d.html", "🐾", "Minerva · vue client"], ["chiens-semaine-16e78bf5.html", "🐕", "Chiens · cette semaine"], ["chiens-orga-7d416d65.html", "🐕", "Chiens · organisation"]];
   function cadre() {
     $$(".qk-side,.qk-tabs").forEach(function (x) { x.remove(); });
     if (C.vue === "pilote") return;
