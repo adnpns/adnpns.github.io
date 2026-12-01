@@ -11,7 +11,11 @@ async function api(corps) {
   const j = await r.json(); if (!j.ok) throw new Error(j.erreur || "API QG"); return j;
 }
 (async () => {
-  for (const [k, v] of Object.entries(n.etat || {})) await api({ action: "etat", k, v: typeof v === "string" ? v : JSON.stringify(v) });
+  for (const [k, v] of Object.entries(n.etat || {})) {
+    await api({ action: "etat", k, v: typeof v === "string" ? v : JSON.stringify(v) });
+    // brief du jour : on le marque « envoyé » pour que l'ancien relais (Mac / secours Apps Script) ne le renvoie pas par ntfy
+    if (/^brief\/\d{4}-\d\d-\d\d$/.test(k) && n.title) await api({ action: "etat", k: "brief_envoye/" + k.slice(6), v: "push QG" });
+  }
   if (!n.title) return console.log("rangé, pas de notif");
   const etat = (await api({ action: "lire" })).etat || {};
   let abos = []; try { abos = JSON.parse(etat["push/abos"] || "[]"); } catch (e) {}
