@@ -94,4 +94,4 @@ m.addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]"))maj(
 document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();const c=document.getElementById("c").value.trim();
 try{const h=await open_(c);try{sessionStorage.setItem("tres-code",c)}catch(e){}show(h)}catch(e){document.getElementById("err").textContent="Code incorrect"}};
 (async()=>{let c=null;try{c=sessionStorage.getItem("tres-code")}catch(e){}if(c){try{show(await open_(c))}catch(e){}}})();
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=push0112" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=push0112b" defer></script></body></html>

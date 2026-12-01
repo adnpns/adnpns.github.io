@@ -580,13 +580,12 @@
     ["Toutes les 2 h", [
       ["toutes les 2 h", "📰", "Les news", "Politique (Le Monde, franceinfo, Libération), mode (Vogue, M le Monde, WWD, Highsnobiety, Google Actualités) et IA (nouvelles versions de Claude Code, OpenAI, Google Actualités sur Claude et ChatGPT). Le script du QG lit directement les journaux : ni Claude ni le Mac, donc ça ne tombe pas en panne et ça ne coûte rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque matin", [
-      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1. Prépare aussi la news politique et la news mode du jour.", "📲 3 notifs · QG « Ce matin »", "on", "brief"],
-      ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"],
+      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1 et l'affiche en haut du QG. Les news, elles, viennent des flux (📰).", "🔔 1 notif du QG · « Ce matin »", "on", "brief"],
       ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde).", "📲 Notif (seulement ces jours-là)", "on"]]],
     ["Chaque soir", [
       ["21 h", "🌙", "Bilan du soir", "Du dimanche au jeudi : ce qui a avancé, ce qui a coincé, ta priorité de demain. Ta réponse est rangée dans ton Journal. Range aussi les mails « Lecture ».", "✉️ Mail", "on"]]],
     ["Chaque lundi", [
-      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail (seulement s'il y a du nouveau)", "on"],
+      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail + 🔔 notif du QG (seulement s'il y a du nouveau)", "on"],
       ["9 h", "💶", "Point finances", "Te demande tes encaissements de la semaine, puis calcule ce que chaque activité a rapporté.", "📲 Notif", "on"],
       ["9 h", "✍️", "Article + post LinkedIn", "Prépare l'article de la semaine pour adrienpons.com. Rien n'est publié sans ton OK.", "💻 Mac allumé", "on"],
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
