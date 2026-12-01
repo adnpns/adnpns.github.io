@@ -547,7 +547,8 @@
     abos = abos.filter(function (a) { return a.endpoint !== j.endpoint; }); abos.push({ endpoint: j.endpoint, keys: j.keys, app: id, le: jour() });
     ETAT.etat["push/abos"] = JSON.stringify(abos); envoyer({ action: "etat", k: "push/abos", v: JSON.stringify(abos) });
   }
-  function blocPush(zone) {
+  var pushVu = false;
+  function blocPush(zone, flottant) {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || location.host !== "adrienpons.com") return;
     if (window.Notification && Notification.permission === "granted") {
       // déjà autorisé : on s'assure que l'abonnement de cet appareil est bien rangé
@@ -558,7 +559,8 @@
     if (window.Notification && Notification.permission === "denied") return;
     var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul) return; // sur iPhone, seulement depuis l'appli de l'écran d'accueil
-    var b = el("button", "qk-lienbtn", "🔔 Activer les notifs du QG");
+    var b = el("button", "qk-lienbtn qk-push", "🔔 Activer les notifs du QG");
+    if (flottant) b.style.cssText = "position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;padding:14px;border-radius:14px;border:0;background:#f2f2f3;color:#09090a;font:600 16px -apple-system,Helvetica,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
     b.onclick = function () {
       b.textContent = "…";
       Notification.requestPermission().then(function (p) {
@@ -833,6 +835,7 @@
     if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
+    if (C.vue !== "qg" && premier && !pushVu) { pushVu = true; blocPush(document.body, true); }
   }
   var NOEUD = null, UNEFOIS = false;
   function demarrer(cfgEl) {
