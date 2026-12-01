@@ -85,7 +85,7 @@
   function indic(txt, alerte) { var i = $("#qk-sync"); if (i) { i.textContent = alerte ? txt : ""; i.title = txt; i.classList.toggle("qk-off", !!alerte); } }
 
   // ---------- barre du haut : un seul bouton retour, rien d'autre (10/11 : le menu de 10 onglets dispersait) ----------
-  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", idees: "💡", creuser: "⏱️", docs: "📄" };
+  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", creuser: "⏱️", docs: "📄" };
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function dateLongue() { var n = new Date(); return JOURS[n.getDay()] + " " + n.getDate() + " " + MOIS[n.getMonth()]; }
   function nav(main) {
@@ -103,12 +103,12 @@
 
 
   // ---------- 27/11 : cadre du QG v2 sur toutes les pages (barre latérale sur ordinateur, 4 onglets en bas sur téléphone) ----------
-  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", idees: "#8b8b95", creuser: "#5b5b63" };
+  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", po: "#f2a7c3", idees: "#8b8b95", creuser: "#5b5b63" };
   var MCP = [["accueil-55073c9c.html", "◐", "Accueil"], ["plan-argent-68a2bc7d.html", "€", "Argent"], ["messages-da531680.html", "✉", "Messages"], ["avis-3e81b7d4.html", "★", "Avis"],
     ["instagram-f5d0d940.html", "◎", "Instagram"], ["visibilite-20414c5a.html", "↗", "Référencement"], ["partenariats-163bb299.html", "✦", "Partenariats"], ["strategie-071d688b.html", "▦", "Stratégie"]];
   // Chiens & éducation (27/11) : fiches chiens (Drive 02 CHIENS), Dog Intelligence (appli locale du Mac, port 8830), vue client Minerva
   var MCX = [["https://drive.google.com/drive/folders/1V-KmKQtgJhKKXo36rsDgM6tl0IXU9845", "🐕", "Fiches chiens"],
-    ["http://localhost:8830/", "🧠", "Dog Intelligence"], ["education-b687408c.html", "🎓", "Éducation & protocoles"], ["minerva-rdv-42bb7ac2.html", "🐶", "Minerva · éducation & RDV"], ["chien-minerva-df2e3e1d.html", "🐾", "Minerva · vue client"]];
+    ["http://localhost:8830/", "🧠", "Dog Intelligence"], ["minerva-rdv-42bb7ac2.html", "🐶", "Minerva · éducation & RDV"], ["chien-minerva-df2e3e1d.html", "🐾", "Minerva · vue client"]];
   function cadre() {
     $$(".qk-side,.qk-tabs").forEach(function (x) { x.remove(); });
     if (C.vue === "pilote") return;
@@ -256,7 +256,7 @@
     (f.textes || []).forEach(function (x) { c += (x.titre ? '<p class="qk-st">' + esc(x.titre) + "</p>" : "") + '<pre class="qk-texte">' + esc(x.texte) + '</pre><div class="qk-acts">' + boutonsTexte(x) + "</div>"; });
     var lk = f.liens.concat(liensAuto(t)).map(function (l) { return '<a class="qk-btn" target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(l.label) + "</a>"; });
     (t.liens || []).forEach(function (k) { var pp = C.projets[k]; if (pp && k !== t.projet) lk.push('<a class="qk-btn" href="' + pp.url + '">Fait avancer : ' + esc(pp.nom) + " →</a>"); });
-    if (String(C.page).indexOf("mc/")) lk.unshift('<a class="qk-btn plein" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '">🤝 Faire avec Claude</a>');
+    if (String(C.page).indexOf("mc/")) lk.unshift('<a class="qk-btn plein" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '" data-app="' + esc(appClaude(t)) + '">🤝 Faire avec Claude</a>');
     if (surQG && p.url) lk.push('<a class="qk-btn" href="' + urlTache(t) + '">' + (EMO[t.projet] || "") + " Page " + esc(p.nom) + " →</a>");
     if (lk.length) c += '<div class="qk-acts">' + lk.join("") + "</div>";
     if (!c) c = p.url ? '<div class="qk-acts"><a class="qk-btn plein" href="' + urlTache(t) + '">Ouvrir le mode d\'emploi →</a></div>' : '<p class="qk-vide">Pas de mode d\'emploi pour celle-ci. Fais-la à ta façon.</p>';
@@ -447,7 +447,6 @@
     $('[data-g="tete"]', g).onclick = feuilleTete; $('[data-g="projets"]', g).onclick = feuilleProjets;
     zone.appendChild(g);
     zone.appendChild(el("a", "qk-lienbtn qk-auto-lien", "⚙️ Ce qui tourne tout seul")).href = C.qg + "auto.html";
-    blocPush(zone);
     var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul && !lsGet("pwa_vu")) {
       var ins = el("div", "qk-install", '<span>📲</span><p>Mets le QG sur ton écran d\'accueil : touche <b>Partager</b> puis <b>Sur l\'écran d\'accueil</b>. Tu tapes le code une dernière fois.</p><button aria-label="Fermer">✕</button>');
@@ -538,62 +537,29 @@
     dessine(); zone.appendChild(s);
   }
 
-  // ---------- 01/12 : notifs du QG (Web Push). L'abonnement est rangé dans « push/abos », les routines envoient avec la clé VAPID ----------
-  var VAPID = "BNk22N-3NtIoC-qWGmxAEpfNZ9j_YnYyva7ytDD52ZdPrxF-iQOiCpP-y3hjj6foavdb2blLQdYiZd1b5IxXlTU";
-  function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); var r = atob(s + "===".slice((s.length + 3) % 4)), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
-  function swQG() { return navigator.serviceWorker.register(C.qg + "sw.js", { scope: C.qg }); }
-  function enregistrerAbo(sub) {
-    var abos = jsonEtat("push/abos") || [], j = sub.toJSON(), id = (navigator.userAgent.match(/iPhone|iPad|Mac|Android|Windows/) || ["appareil"])[0];
-    abos = abos.filter(function (a) { return a.endpoint !== j.endpoint; }); abos.push({ endpoint: j.endpoint, keys: j.keys, app: id, le: jour() });
-    ETAT.etat["push/abos"] = JSON.stringify(abos); envoyer({ action: "etat", k: "push/abos", v: JSON.stringify(abos) });
-  }
-  var pushVu = false;
-  function blocPush(zone, flottant) {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window) || location.host !== "adrienpons.com") return;
-    if (window.Notification && Notification.permission === "granted") {
-      // déjà autorisé : on s'assure que l'abonnement de cet appareil est bien rangé
-      swQG().then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); })
-        .then(function (s) { var ok = (jsonEtat("push/abos") || []).some(function (a) { return a.endpoint === s.endpoint; }); if (!ok) enregistrerAbo(s); }).catch(function () {});
-      return;
-    }
-    if (window.Notification && Notification.permission === "denied") return;
-    var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
-    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul) return; // sur iPhone, seulement depuis l'appli de l'écran d'accueil
-    var b = el("button", "qk-lienbtn qk-push", "🔔 Activer les notifs du QG");
-    if (flottant) b.style.cssText = "position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;padding:14px;border-radius:14px;border:0;background:#f2f2f3;color:#09090a;font:600 16px -apple-system,Helvetica,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.4)";
-    b.onclick = function () {
-      b.textContent = "…";
-      Notification.requestPermission().then(function (p) {
-        if (p !== "granted") throw new Error("refus");
-        return swQG().then(function () { return navigator.serviceWorker.ready; })
-          .then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); });
-      }).then(function (s) { enregistrerAbo(s); b.remove(); toast("Notifs activées ✓"); })
-        .catch(function () { b.textContent = "🔕 Notifs refusées (Réglages > Notifications > QG)"; });
-    };
-    zone.appendChild(b);
-  }
-
   // ---------- « Ce qui tourne tout seul » : toutes les automatisations, au même endroit ----------
   // [quand, emoji, nom, ce que ça fait, où ça arrive, "on" | "off"]. À tenir à jour quand une automatisation change.
   var AUTOS = [
     ["En continu", [
       ["toujours allumé", "✏️", "Éditeur du portfolio", "Démarre avec le Mac et redémarre tout seul s'il s'arrête : le bouton « Éditeur du portfolio » des tâches ouvre toujours http://localhost:8802 (sur le Mac seulement). Lanceur : com.adn.portfolio-editeur.", "💻 localhost:8802", "on"],
-      ["toutes les 3 min", "🏠", "Agent immobilier", "Cherche sur Bien'ici, Geolocaux, Paris Commerces, In'li et lit tes alertes Leboncoin/PAP. 3 recherches : local boutique (3e surtout, puis 4e, 1er, 2e, 10e), local crèche Mauvais Cabots (1er-4e, 9e-12e, 18e-20e, atypique, près d'un parc), appart plus tard (mêmes zones + proche banlieue nord/est). Note chaque annonce sur 10. Les mails d'alerte sont rangés dans Gmail (Immo/Boutique, Immo/Crèche, Immo/Appart), jamais dans la boîte de réception. Tourne sur le Mac (immo-agent/).", "📲 1 résumé max par demi-journée et par recherche, seulement ≥ 8/10 (rien pour l'appart)", "on"]]],
+      ["toutes les 3 min", "🏠", "Agent immobilier", "Cherche sur Bien'ici, Geolocaux, Paris Commerces, In'li et lit tes alertes Leboncoin/PAP. 3 recherches : local boutique (3e surtout, puis 4e, 1er, 2e, 10e), local crèche Mauvais Cabots (1er-4e, 9e-12e, 18e-20e, atypique, près d'un parc), appart plus tard (mêmes zones + proche banlieue nord/est). Note chaque annonce sur 10. Les mails d'alerte sont rangés dans Gmail (Immo/Boutique, Immo/Crèche, Immo/Appart), jamais dans la boîte de réception. Tourne sur le Mac (immo-agent/).", "📲 1 résumé max par demi-journée et par recherche, seulement ≥ 8/10 (rien pour l'appart)", "on"],
+      ["toutes les 10 min", "🔁", "Rappels ↔ QG", "Chaque nouveau rappel de ta liste « Rappels » (iPhone, Siri, Mac) arrive dans la boîte « 🎙 À trier » du QG, avec sa date. Tu coches d'un côté, ça se coche de l'autre. Rien n'est jamais supprimé. Les rappels répétés (code de la route) gardent la même tâche. Tourne sur le Mac (systeme-prive/rappels_sync.py, lanceur com.adn.rappels-sync).", "💻 Mac allumé", "on"]]],
     ["Toutes les 2 h", [
       ["toutes les 2 h", "📰", "Les news", "Politique (Le Monde, franceinfo, Libération), mode (Vogue, M le Monde, WWD, Highsnobiety, Google Actualités) et IA (nouvelles versions de Claude Code, OpenAI, Google Actualités sur Claude et ChatGPT). Le script du QG lit directement les journaux : ni Claude ni le Mac, donc ça ne tombe pas en panne et ça ne coûte rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque matin", [
-      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1 et l'affiche en haut du QG. Les news, elles, viennent des flux (📰).", "🔔 1 notif du QG · « Ce matin »", "on", "brief"],
-      ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde).", "📲 Notif (seulement ces jours-là)", "on"]]],
+      ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1. Prépare aussi la news politique et la news mode du jour.", "📲 3 notifs · QG « Ce matin »", "on", "brief"],
+      ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"],
+      ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde). Rappelle aussi ses dates clés (anniversaire 11/01, premier date 7/05, Saint-Valentin, Noël) 2 semaines avant et la veille.", "📲 Notif (seulement ces jours-là)", "on"]]],
     ["Chaque soir", [
       ["21 h", "🌙", "Bilan du soir", "Du dimanche au jeudi : ce qui a avancé, ce qui a coincé, ta priorité de demain. Ta réponse est rangée dans ton Journal. Range aussi les mails « Lecture ».", "✉️ Mail", "on"]]],
     ["Chaque lundi", [
-      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail + 🔔 notif du QG (seulement s'il y a du nouveau)", "on"],
+      ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail (seulement s'il y a du nouveau)", "on"],
       ["9 h", "💶", "Point finances", "Te demande tes encaissements de la semaine, puis calcule ce que chaque activité a rapporté.", "📲 Notif", "on"],
       ["9 h", "✍️", "Article + post LinkedIn", "Prépare l'article de la semaine pour adrienpons.com. Rien n'est publié sans ton OK.", "💻 Mac allumé", "on"],
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
       ["10 h", "🤖", "Veille IA & outils Claude", "Lit les nouveautés de Claude et ChatGPT et écrit « ce que ça change pour toi » dans l'onglet 🤖 IA des news. Cherche sur GitHub les nouveaux outils utiles à tes projets et les ajoute à l'onglet 🧪 À tester. N'installe rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque dimanche", [
-      ["20 h", "💛", "Liste Pauline", "Les nouveaux messages de Pauline deviennent des idées dans ta note Apple.", "💻 Mac allumé", "on"]]],
+      ["20 h", "💛", "Liste Pauline", "Les nouveaux messages de Pauline deviennent des idées dans l’onglet 💛 Po du QG.", "💻 Mac allumé", "on"]]],
     ["Chaque mois", [
       ["Le 1er", "🔎", "Contrôle du site Mauvais Cabots", "Pages, Google, visibilité : un point court.", "💻 Mac allumé", "on"]]],
     ["En continu", [
@@ -625,7 +591,7 @@
       + (mp ? '<p class="qk-pas"><b>' + mp.lab + "</b>" + esc(couper(mp.txt, 160)) + "</p>" : "")
       + '<p class="qk-rassure">Tu n\'as pas à finir. Quand le cercle est vide, tu peux t\'arrêter.</p>'
       + '<button class="qk-go">✓ C\'est fait</button>'
-      + '<div class="qk-2">' + (String(C.page).indexOf("mc/") ? '<a class="qk-claude" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '">🤝 Avec Claude</a>' : "")
+      + '<div class="qk-2">' + (String(C.page).indexOf("mc/") ? '<a class="qk-claude" target="_blank" rel="noopener" href="' + esc(urlClaude(t)) + '" data-app="' + esc(appClaude(t)) + '">🤝 Avec Claude</a>' : "")
       + '<button class="qk-voir">Comment faire</button><button class="qk-stop">J\'arrête</button></div>';
     $(".qk-go", h).onclick = function () { finMinuteur(); faire(t, h); };
     $(".qk-voir", h).onclick = function () { if (ficheVide(t) && (C.projets[t.projet] || {}).url) location.href = urlTache(t); else feuilleFiche(t); };
@@ -652,7 +618,33 @@
   }
   setInterval(function () { var h = document.querySelector(".qk-chrono"), m = lsGet("minuteur"); if (h && m && !document.hidden) tic(h, m); }, 1000);
   // ---------- faire avec Claude : la tâche déjà expliquée, une étape à la fois ----------
-  function urlClaude(t) {
+  // 01/12 : le bouton ouvre l'APP Claude (Mac : onglet Code dans projet-test ; iPhone : app Claude), le site web reste en secours.
+  var DOSSIER_CLAUDE = "/Users/adnpns/Documents/09_Projets Claude/projet-test";
+  function appareil() {
+    var u = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return "ios";
+    return /Macintosh|Mac OS X/.test(u) ? "mac" : "";
+  }
+  function appClaude(t) {
+    var a = appareil(); if (!a) return "";
+    var q = encodeURIComponent(couper(texteClaude(t), 12000));
+    return "claude://code/new?q=" + q + (a === "mac" ? "&folder=" + encodeURIComponent(DOSSIER_CLAUDE) : "");
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-app]"), app = a && a.getAttribute("data-app");
+    if (!app || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    var web = a.href, parti = false, fin = function () { parti = true; };
+    window.addEventListener("blur", fin, { once: true });
+    document.addEventListener("visibilitychange", fin, { once: true });
+    location.href = app;
+    setTimeout(function () { // l'app n'a pas pris la main : on ouvre le site
+      window.removeEventListener("blur", fin); document.removeEventListener("visibilitychange", fin);
+      if (!parti && !document.hidden) window.open(web, "_blank", "noopener") || (location.href = web);
+    }, 1600);
+  }, true);
+  function urlClaude(t) { return "https://claude.ai/new?q=" + encodeURIComponent(couper(texteClaude(t), 1800)); }
+  function texteClaude(t) {
     var f = t.fiche || {}, p = C.projets[t.projet] || {}, l = [
       "Fais cette tâche avec moi, pas à pas : une toute petite étape à la fois, une seule question à la fois, en français très simple. "
       + "J'ai du mal à démarrer et je stresse vite : rassure-moi, commence par le plus petit geste possible, et prépare toi-même ce qui peut l'être (messages, calculs).",
@@ -662,7 +654,7 @@
     if (liste(f.deja).length) l.push("Déjà fait : " + liste(f.deja).map(sansBalises).join(" ; "));
     if (liste(f.etapes).length) l.push("Étapes prévues : " + liste(f.etapes).map(sansBalises).join(" ; "));
     if (t.note) l.push("Ma note : " + t.note);
-    return "https://claude.ai/new?q=" + encodeURIComponent(couper(l.join("\n"), 1800));
+    return l.join("\n");
   }
   function geler(t, oui) { var f = {}; for (var k in (t.fiche || {})) f[k] = t.fiche[k]; if (oui) f.congele = true; else delete f.congele; changerTache(t, { fiche: f }); }
   function appliquer(t, s) {
@@ -835,7 +827,6 @@
     if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
-    if (C.vue !== "qg" && premier && !pushVu) { pushVu = true; blocPush(document.body, true); }
   }
   var NOEUD = null, UNEFOIS = false;
   function demarrer(cfgEl) {
