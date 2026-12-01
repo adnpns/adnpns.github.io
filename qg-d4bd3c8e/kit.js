@@ -555,7 +555,8 @@
       ["8 h 30", "🐾", "Nouveaux clients Mauvais Cabots", "Regarde qui a rempli le formulaire cette semaine et propose des créneaux pour la rencontre.", "✉️ Mail (seulement s'il y a du nouveau)", "on"],
       ["9 h", "💶", "Point finances", "Te demande tes encaissements de la semaine, puis calcule ce que chaque activité a rapporté.", "📲 Notif", "on"],
       ["9 h", "✍️", "Article + post LinkedIn", "Prépare l'article de la semaine pour adrienpons.com. Rien n'est publié sans ton OK.", "💻 Mac allumé", "on"],
-      ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"]]],
+      ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
+      ["10 h", "🤖", "Veille IA & outils Claude", "Lit les nouveautés de Claude et ChatGPT et écrit « ce que ça change pour toi » dans l'onglet 🤖 IA des news. Cherche sur GitHub les nouveaux outils utiles à tes projets et les ajoute à l'onglet 🧪 À tester. N'installe rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque dimanche", [
       ["20 h", "💛", "Liste Pauline", "Les nouveaux messages de Pauline deviennent des idées dans ta note Apple.", "💻 Mac allumé", "on"]]],
     ["Chaque mois", [
