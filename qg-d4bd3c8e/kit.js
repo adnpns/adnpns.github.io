@@ -447,6 +447,7 @@
     $('[data-g="tete"]', g).onclick = feuilleTete; $('[data-g="projets"]', g).onclick = feuilleProjets;
     zone.appendChild(g);
     zone.appendChild(el("a", "qk-lienbtn qk-auto-lien", "⚙️ Ce qui tourne tout seul")).href = C.qg + "auto.html";
+    blocPush(zone);
     var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
     if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul && !lsGet("pwa_vu")) {
       var ins = el("div", "qk-install", '<span>📲</span><p>Mets le QG sur ton écran d\'accueil : touche <b>Partager</b> puis <b>Sur l\'écran d\'accueil</b>. Tu tapes le code une dernière fois.</p><button aria-label="Fermer">✕</button>');
@@ -535,6 +536,39 @@
       var p = s.querySelector(".qk-nw-plus"); if (p) p.onclick = function () { tout = true; dessine(); };
     }
     dessine(); zone.appendChild(s);
+  }
+
+  // ---------- 01/12 : notifs du QG (Web Push). L'abonnement est rangé dans « push/abos », les routines envoient avec la clé VAPID ----------
+  var VAPID = "BNk22N-3NtIoC-qWGmxAEpfNZ9j_YnYyva7ytDD52ZdPrxF-iQOiCpP-y3hjj6foavdb2blLQdYiZd1b5IxXlTU";
+  function b64u(s) { s = s.replace(/-/g, "+").replace(/_/g, "/"); var r = atob(s + "===".slice((s.length + 3) % 4)), a = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i); return a; }
+  function swQG() { return navigator.serviceWorker.register(C.qg + "sw.js", { scope: C.qg }); }
+  function enregistrerAbo(sub) {
+    var abos = jsonEtat("push/abos") || [], j = sub.toJSON(), id = (navigator.userAgent.match(/iPhone|iPad|Mac|Android|Windows/) || ["appareil"])[0];
+    abos = abos.filter(function (a) { return a.endpoint !== j.endpoint; }); abos.push({ endpoint: j.endpoint, keys: j.keys, app: id, le: jour() });
+    ETAT.etat["push/abos"] = JSON.stringify(abos); envoyer({ action: "etat", k: "push/abos", v: JSON.stringify(abos) });
+  }
+  function blocPush(zone) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window) || location.host !== "adrienpons.com") return;
+    if (window.Notification && Notification.permission === "granted") {
+      // déjà autorisé : on s'assure que l'abonnement de cet appareil est bien rangé
+      swQG().then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); })
+        .then(function (s) { var ok = (jsonEtat("push/abos") || []).some(function (a) { return a.endpoint === s.endpoint; }); if (!ok) enregistrerAbo(s); }).catch(function () {});
+      return;
+    }
+    if (window.Notification && Notification.permission === "denied") return;
+    var seul = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !seul) return; // sur iPhone, seulement depuis l'appli de l'écran d'accueil
+    var b = el("button", "qk-lienbtn", "🔔 Activer les notifs du QG");
+    b.onclick = function () {
+      b.textContent = "…";
+      Notification.requestPermission().then(function (p) {
+        if (p !== "granted") throw new Error("refus");
+        return swQG().then(function () { return navigator.serviceWorker.ready; })
+          .then(function (r) { return r.pushManager.getSubscription().then(function (s) { return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(VAPID) }); }); });
+      }).then(function (s) { enregistrerAbo(s); b.remove(); toast("Notifs activées ✓"); })
+        .catch(function () { b.textContent = "🔕 Notifs refusées (Réglages > Notifications > QG)"; });
+    };
+    zone.appendChild(b);
   }
 
   // ---------- « Ce qui tourne tout seul » : toutes les automatisations, au même endroit ----------
