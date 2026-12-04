@@ -14,4 +14,4 @@ const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:
 const a=document.getElementById("app");a.innerHTML=t;a.hidden=false;a.querySelectorAll("script:not([type])").forEach(o=>{const n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)});document.getElementById("gate").remove();try{localStorage.setItem("ap_code",code)}catch(_){}}
 document.getElementById("f").onsubmit=ev=>{ev.preventDefault();ouvrir(document.getElementById("c").value.trim()).catch(()=>{document.getElementById("err").textContent="Code incorrect"})};
 let s=null;try{s=localStorage.getItem("ap_code")}catch(_){}if(s)ouvrir(s).catch(()=>{});
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=7b16268e" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=28c64470" defer></script></body></html>

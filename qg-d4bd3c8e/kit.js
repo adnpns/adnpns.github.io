@@ -823,11 +823,17 @@
 
   // ---------- rendu ----------
   var MAIN, ZONE;
+  // Pilotage (page d'ouverture de l'app) : le bloc « 📰 Les news » en bas de page, redessiné à chaque mise à jour
+  function newsPilote() {
+    var b = document.getElementById("qk-pnews");
+    if (!b) { b = el("div"); b.id = "qk-pnews"; b.style.cssText = "max-width:720px;margin:28px auto 40px;padding:0 16px"; MAIN.appendChild(b); }
+    b.innerHTML = ""; blocNews(b);
+  }
   function rendre() {
     if (!PRET) return;
     var a = document.activeElement; if (a && ZONE.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox")) return;
     var y = window.scrollY; ZONE.style.minHeight = ZONE.offsetHeight + "px"; // la page ne saute pas pendant la mise à jour
-    if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
+    if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} newsPilote(); } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
   }
