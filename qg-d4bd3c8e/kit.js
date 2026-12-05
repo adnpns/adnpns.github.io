@@ -823,11 +823,25 @@
 
   // ---------- rendu ----------
   var MAIN, ZONE;
-  // Pilotage (page d'ouverture de l'app) : le bloc « 📰 Les news » en bas de page, redessiné à chaque mise à jour
+  // Pilotage (page d'ouverture de l'app) : le bloc « 📰 Les news » tout en haut de l'onglet Jour, juste au-dessus de la date
+  var OBS_NEWS = null, NEWS_B = null;
+  function placeNews(b) {
+    var h = [].filter.call(MAIN.querySelectorAll("h1,h2"), function (x) { return /^\s*Bonjour/.test(x.textContent); })[0];
+    if (!h) { if (b.parentNode !== MAIN) MAIN.insertBefore(b, MAIN.firstChild); return; }
+    var p = h.previousElementSibling, a = p && /lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche/i.test(p.textContent) && p.textContent.length < 60 ? p : h;
+    if (a.previousElementSibling !== b) a.parentNode.insertBefore(b, a);
+  }
   function newsPilote() {
-    var b = document.getElementById("qk-pnews");
-    if (!b) { b = el("div"); b.id = "qk-pnews"; b.style.cssText = "max-width:720px;margin:28px auto 40px;padding:0 16px"; MAIN.appendChild(b); }
+    var b = NEWS_B || (NEWS_B = el("div"));
+    b.id = "qk-pnews"; b.style.cssText = "margin:4px 0 18px";
     b.innerHTML = ""; blocNews(b);
+    if (!b.firstChild) { if (b.parentNode) b.parentNode.removeChild(b); return; }
+    placeNews(b);
+    if (!OBS_NEWS && window.MutationObserver) { // si la page Pilotage redessine sa zone, on remet le bloc
+      var t = null;
+      OBS_NEWS = new MutationObserver(function () { if (b.isConnected || t) return; t = setTimeout(function () { t = null; if (!b.isConnected) placeNews(b); }, 50); });
+      OBS_NEWS.observe(MAIN, { childList: true, subtree: true });
+    }
   }
   function rendre() {
     if (!PRET) return;
