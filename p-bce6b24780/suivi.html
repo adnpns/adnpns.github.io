@@ -11,7 +11,7 @@ label.chk{display:flex;gap:10px;align-items:flex-start}label.chk input{margin-to
 #gate{max-width:360px;margin:20vh auto;padding:0 16px}#gate input{width:100%;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}#err{color:#b33;font-size:14px}
 details.card>summary{cursor:pointer;list-style:none;font-weight:600}details.card>summary::-webkit-details-marker{display:none}details.card>summary:after{content:'+';float:right;color:var(--mute)}details[open].card>summary:after{content:'–'}ol.steps{padding-left:20px;margin:8px 0}ol.steps li{margin:4px 0}textarea{width:100%;min-height:70px;font:14px/1.4 inherit;font-family:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);margin-top:8px}.info{font-size:14px;margin:6px 0}.info b{font-weight:600}
 select{font-size:14px;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=7b16268e"></head><body>
+</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=28d6184b"></head><body>
 <div id="gate"><p class="sub">Espace privé</p><input id="code" type="password" placeholder="Code d'accès" autocomplete="current-password"><p id="err"></p><button class="btn fill" id="go">Ouvrir</button></div>
 <main id="app" hidden></main>
 <script>
@@ -73,4 +73,4 @@ m.querySelectorAll("section.sec").forEach(s=>{const l=[...s.querySelectorAll("in
 if(!l.length){c.textContent="";return}const d=l.filter(i=>i.checked).length;c.textContent=d+"/"+l.length;c.classList.toggle("ok",d===l.length)})};
 m.addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]"))maj()});maj();
 }
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=e4ef14c7" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=28d6184b" defer></script></body></html>

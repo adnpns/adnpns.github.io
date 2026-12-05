@@ -38,7 +38,7 @@ button.ok{border-color:var(--acc);color:var(--acc)}
 #porte{max-width:360px;margin:20vh auto;padding:0 16px;text-align:center}
 #porte input{width:100%;font:18px 'DM Mono',monospace;padding:12px;background:var(--alt);color:var(--ink);border:1px solid var(--line);border-radius:4px;text-align:center}
 #erreur{color:var(--acc);min-height:1.5em}
-</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=7b16268e"></head><body>
+</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=28d6184b"></head><body>
 <div id="porte"><p class="m">Page privée</p><form id="f"><input id="code" type="password" autocomplete="current-password" placeholder="Code d'accès"><p id="erreur"></p><button>Ouvrir</button></form></div>
 <main id="app" hidden></main>
 <script>
@@ -76,4 +76,4 @@ const f=document.getElementById('f');
 f.onsubmit=async e=>{e.preventDefault();const c=document.getElementById('code').value.trim();
   try{const h=await ouvrir(c);store.set('code',c);lancer(h)}catch(_){document.getElementById('erreur').textContent='Code incorrect'}};
 const c0=store.get('code');if(c0)ouvrir(c0).then(lancer).catch(()=>{});
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=e4ef14c7" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=28d6184b" defer></script></body></html>
