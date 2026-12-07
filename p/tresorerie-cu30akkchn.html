@@ -27,7 +27,7 @@ a.btn.ghost{background:none;color:var(--acc);border:1px solid var(--line)}
 textarea{display:block;width:calc(100% - 28px);min-height:70px;margin-top:10px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#1a1917;color:var(--fg);font:15px/1.4 inherit}
 #gate{max-width:360px;margin:20vh auto;padding:0 16px;text-align:center}#gate input{width:100%;font-size:20px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#1a1917;color:var(--fg);text-align:center;letter-spacing:4px}
 #gate button{margin-top:12px;width:100%;padding:10px;font-size:16px;border-radius:8px;border:0;background:var(--acc);color:#111}#err{color:#e08a7a;min-height:1.4em}
-</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=28d6184b"></head><body>
+</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=7e2af153"></head><body>
 <div id="gate"><p>Espace privé</p><form id="f"><input id="c" type="password" inputmode="text" autocomplete="off" placeholder="Code"><button>Ouvrir</button></form><p id="err"></p></div>
 <main id="m" hidden></main>
 <script>
@@ -94,4 +94,4 @@ m.addEventListener("change",e=>{if(e.target.matches("input[type=checkbox]"))maj(
 document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();const c=document.getElementById("c").value.trim();
 try{const h=await open_(c);try{sessionStorage.setItem("tres-code",c)}catch(e){}show(h)}catch(e){document.getElementById("err").textContent="Code incorrect"}};
 (async()=>{let c=null;try{c=sessionStorage.getItem("tres-code")}catch(e){}if(c){try{show(await open_(c))}catch(e){}}})();
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=28d6184b" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=7e2af153" defer></script></body></html>

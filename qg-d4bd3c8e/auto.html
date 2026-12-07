@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#09090a;color:#f2f2f3;font:16px/1.55 -apple-system,Helvetica,Arial,sans-serif}
 #gate{max-width:340px;margin:22vh auto;padding:0 16px;text-align:center}#gate p{letter-spacing:.12em;text-transform:uppercase;font-size:12px;opacity:.6}
 #gate input{width:100%;box-sizing:border-box;font-size:20px;padding:12px;border-radius:12px;border:1px solid #2e2e33;background:transparent;color:inherit;text-align:center;letter-spacing:4px}
-#gate button{margin-top:12px;width:100%;padding:12px;font-size:16px;border-radius:12px;border:0;background:#f2f2f3;color:#09090a}#err{color:#c0794f;min-height:1.4em}</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=28d6184b"></head><body>
+#gate button{margin-top:12px;width:100%;padding:12px;font-size:16px;border-radius:12px;border:0;background:#f2f2f3;color:#09090a}#err{color:#c0794f;min-height:1.4em}</style><link rel="stylesheet" href="https://adrienpons.com/qg-d4bd3c8e/kit.css?v=7e2af153"></head><body>
 <div id="gate"><p>Espace privé</p><form id="f"><input id="c" type="password" autocomplete="current-password" placeholder="Code"><button>Ouvrir</button></form><p id="err"></p></div>
 <main id="app" hidden></main>
 <script>
@@ -14,4 +14,4 @@ const t=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:
 const a=document.getElementById("app");a.innerHTML=t;a.hidden=false;a.querySelectorAll("script:not([type])").forEach(o=>{const n=document.createElement("script");n.textContent=o.textContent;o.replaceWith(n)});document.getElementById("gate").remove();try{localStorage.setItem("ap_code",code)}catch(_){}}
 document.getElementById("f").onsubmit=ev=>{ev.preventDefault();ouvrir(document.getElementById("c").value.trim()).catch(()=>{document.getElementById("err").textContent="Code incorrect"})};
 let s=null;try{s=localStorage.getItem("ap_code")}catch(_){}if(s)ouvrir(s).catch(()=>{});
-</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=28d6184b" defer></script></body></html>
+</script><script src="https://adrienpons.com/qg-d4bd3c8e/kit.js?v=7e2af153" defer></script></body></html>

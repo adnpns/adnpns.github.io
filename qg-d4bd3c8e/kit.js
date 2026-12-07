@@ -948,11 +948,33 @@
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
   }
+  // Anciennes pages pensées en clair (ex. Agent immo) : tout fond clair laissé par leur CSS devient sombre, sinon texte clair sur blanc.
+  function lum(c) { var m = c && c.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,\/ ]+([\d.]+))?/); if (!m || (m[4] !== undefined && +m[4] < .4)) return -1; return (+m[1] * .3 + +m[2] * .59 + +m[3] * .11) / 255; }
+  function assombrir() {
+    var h = document.documentElement; if (!MAIN || h.classList.contains("qk-mc") || h.classList.contains("qk-pv")) return;
+    $$("*", MAIN).forEach(function (x) {
+      if (x.closest(".qk-nav,.qk-bar,#qk-zone,.qk-ov,#qk-toast")) return;
+      var cs = getComputedStyle(x), b = lum(cs.backgroundColor);
+      if (b > .78) {
+        x.style.setProperty("background-color", b > .96 ? "var(--card)" : "var(--line2)", "important");
+        x.style.setProperty("background-image", "none", "important");
+        if (lum(cs.borderTopColor) > .7) x.style.setProperty("border-color", "var(--line2)", "important");
+        if (lum(cs.color) < .45) x.style.setProperty("color", "var(--ink)", "important");
+      }
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && lum(cs.color) > .6 && b > .78) x.style.setProperty("color", "var(--ink)", "important");
+    });
+  }
+  var ASS = null;
+  function suivreAssombrir() {
+    assombrir(); if (MAIN.__qkAss) return; MAIN.__qkAss = 1;
+    new MutationObserver(function () { clearTimeout(ASS); ASS = setTimeout(assombrir, 80); }).observe(MAIN, { childList: true, subtree: true });
+  }
   var NOEUD = null, UNEFOIS = false;
   function demarrer(cfgEl) {
     NOEUD = cfgEl;
     C = JSON.parse(cfgEl.textContent); C.cle = C.page;
     MAIN = cfgEl.closest("main") || cfgEl.parentElement;
+    setTimeout(function () { try { suivreAssombrir(); } catch (e) {} }, 0);
     document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre");
     var css = C.kit.replace(/kit\.js.*$/, "kit.css");
     if (!$$("link[rel=stylesheet]").some(function (x) { return /qg-d4bd3c8e\/kit\.css/.test(x.href); })) { var st = el("link"); st.rel = "stylesheet"; st.href = css; document.head.appendChild(st); }
