@@ -85,7 +85,7 @@
   function indic(txt, alerte) { var i = $("#qk-sync"); if (i) { i.textContent = alerte ? txt : ""; i.title = txt; i.classList.toggle("qk-off", !!alerte); } }
 
   // ---------- barre du haut : un seul bouton retour, rien d'autre (10/11 : le menu de 10 onglets dispersait) ----------
-  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", creuser: "⏱️", docs: "📄" };
+  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", reels: "🎬", creuser: "⏱️", docs: "📄" };
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function dateLongue() { var n = new Date(); return JOURS[n.getDay()] + " " + n.getDate() + " " + MOIS[n.getMonth()]; }
   function nav(main) {
@@ -103,7 +103,7 @@
 
 
   // ---------- 27/11 : cadre du QG v2 sur toutes les pages (barre latérale sur ordinateur, 4 onglets en bas sur téléphone) ----------
-  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", po: "#f2a7c3", idees: "#8b8b95", creuser: "#5b5b63" };
+  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", po: "#f2a7c3", idees: "#8b8b95", reels: "#ff9f0a", creuser: "#5b5b63" };
   var MCP = [["accueil-55073c9c.html", "◐", "Accueil"], ["plan-argent-68a2bc7d.html", "€", "Argent"], ["messages-da531680.html", "✉", "Messages"], ["avis-3e81b7d4.html", "★", "Avis"],
     ["instagram-f5d0d940.html", "◎", "Instagram"], ["visibilite-20414c5a.html", "↗", "Référencement"], ["partenariats-163bb299.html", "✦", "Partenariats"], ["strategie-071d688b.html", "▦", "Stratégie"]];
   // Chiens & éducation (27/11) : fiches chiens (Drive 02 CHIENS), Dog Intelligence (appli locale du Mac, port 8830), vue client Minerva
@@ -224,7 +224,6 @@
     [/bankin/i, "🏦 Bankin", "https://app.bankin.com/"],
     [/wi-?fi|freebox|\bbox\b/i, "📶 Freebox OS", "http://mafreebox.freebox.fr/"],
     [/coiffeur/i, "✂️ Planity (coiffeurs)", "https://www.planity.com/"],
-    [/\breels?\b/i, "🎬 Reels à traiter (Drive)", GD + "drive/folders/1urbthpcd8jrrWZKfUWcV5MyFV5kg2fwq"],
     [/laverie/i, "🔎 Laveries à vendre (Leboncoin)", "https://www.leboncoin.fr/recherche?category=1&text=laverie"]
   ];
   function liensAuto(t) {
