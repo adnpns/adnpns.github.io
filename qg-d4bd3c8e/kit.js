@@ -85,7 +85,7 @@
   function indic(txt, alerte) { var i = $("#qk-sync"); if (i) { i.textContent = alerte ? txt : ""; i.title = txt; i.classList.toggle("qk-off", !!alerte); } }
 
   // ---------- barre du haut : un seul bouton retour, rien d'autre (10/11 : le menu de 10 onglets dispersait) ----------
-  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", reels: "🎬", creuser: "⏱️", docs: "📄" };
+  var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", reels: "🎬", outils: "🧰", creuser: "⏱️", docs: "📄" };
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function dateLongue() { var n = new Date(); return JOURS[n.getDay()] + " " + n.getDate() + " " + MOIS[n.getMonth()]; }
   function nav(main) {
@@ -103,7 +103,7 @@
 
 
   // ---------- 27/11 : cadre du QG v2 sur toutes les pages (barre latérale sur ordinateur, 4 onglets en bas sur téléphone) ----------
-  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", po: "#f2a7c3", idees: "#8b8b95", reels: "#ff9f0a", creuser: "#5b5b63" };
+  var COUL = { argent: "#f5b544", boutique: "#e0457b", mc: "#ff5a4e", stylisme: "#f2f2f3", emploi: "#a78bfa", sport: "#4fd1a5", po: "#f2a7c3", idees: "#8b8b95", reels: "#ff9f0a", outils: "#5ac8fa", creuser: "#5b5b63" };
   var MCP = [["accueil-55073c9c.html", "◐", "Accueil"], ["plan-argent-68a2bc7d.html", "€", "Argent"], ["messages-da531680.html", "✉", "Messages"], ["avis-3e81b7d4.html", "★", "Avis"],
     ["instagram-f5d0d940.html", "◎", "Instagram"], ["visibilite-20414c5a.html", "↗", "Référencement"], ["partenariats-163bb299.html", "✦", "Partenariats"], ["strategie-071d688b.html", "▦", "Stratégie"]];
   // Chiens & éducation (27/11) : fiches chiens (Drive 02 CHIENS), Dog Intelligence (appli locale du Mac, port 8830), vue client Minerva
@@ -560,7 +560,7 @@
       ["9 h", "💶", "Point finances", "Te demande tes encaissements de la semaine, puis calcule ce que chaque activité a rapporté.", "📲 Notif", "on"],
       ["9 h", "✍️", "Article + post LinkedIn", "Prépare l'article de la semaine pour adrienpons.com. Rien n'est publié sans ton OK.", "💻 Mac allumé", "on"],
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
-      ["10 h", "🤖", "Veille IA & outils Claude", "Lit les nouveautés de Claude et ChatGPT et écrit « ce que ça change pour toi » dans l'onglet 🤖 IA des news. Cherche sur GitHub les nouveaux outils utiles à tes projets et les ajoute à l'onglet 🧪 À tester. N'installe rien.", "QG « 📰 Les news »", "on"]]],
+      ["10 h", "🧰", "Agent de veille GitHub + IA", "Écrit « ce que ça change pour toi » (nouveautés Claude/ChatGPT) dans l'onglet 🤖 IA. Cherche sur GitHub le top 5 de la semaine pour Claude, Mac, iPhone, tes business et toi, lit le code, et range chaque outil dans 🧰 Outils avec sa fiche : à quoi ça sert, comment, verdict ✅/⚠️/❌. Revérifie aussi les anciens (mis à jour ? abandonnés ?). N'installe rien sans ton OK.", "QG « 🧰 Outils »", "on"]]],
     ["Chaque dimanche", [
       ["20 h", "💛", "Liste Pauline", "Les nouveaux messages de Pauline deviennent des idées dans l’onglet 💛 Po du QG.", "💻 Mac allumé", "on"]]],
     ["Chaque mois", [
