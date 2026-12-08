@@ -224,6 +224,7 @@
     [/bankin/i, "🏦 Bankin", "https://app.bankin.com/"],
     [/wi-?fi|freebox|\bbox\b/i, "📶 Freebox OS", "http://mafreebox.freebox.fr/"],
     [/coiffeur/i, "✂️ Planity (coiffeurs)", "https://www.planity.com/"],
+    [/\breels?\b/i, "🎬 Reels à traiter (Drive)", GD + "drive/folders/1urbthpcd8jrrWZKfUWcV5MyFV5kg2fwq"],
     [/laverie/i, "🔎 Laveries à vendre (Leboncoin)", "https://www.leboncoin.fr/recherche?category=1&text=laverie"]
   ];
   function liensAuto(t) {
@@ -823,158 +824,19 @@
 
   // ---------- rendu ----------
   var MAIN, ZONE;
-  // ---------- Pilotage : onglet « 📰 News » (05/12) ----------
-  // Ajouté à côté de l'onglet « Pages » de Pilotage. Tous les articles de news/flux, 👍 / 👎 par article.
-  // Les goûts (news/gouts) font remonter les sources et les mots aimés, cachent ce qui est rejeté.
-  var NW = { on: false, panel: null, tab: null, caches: [], cur: null, sig: "" };
-  var MOTS_VIDES = "avec dans pour sans sous plus moins entre leur leurs cette ces elle elles sont être avoir fait faire mais comme tout tous toute toutes après avant depuis contre selon quand alors donc encore aussi très where with from that this their they have will your what about into after over just more than been were when which".split(" ");
-  function gouts() { var g = jsonEtat("news/gouts") || {}; g.src = g.src || {}; g.mots = g.mots || {}; g.vus = g.vus || {}; return g; }
-  function motsDe(t) {
-    return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/)
-      .filter(function (w, i, l) { return w.length > 3 && MOTS_VIDES.indexOf(w) < 0 && l.indexOf(w) === i; });
-  }
-  function scoreNews(x, g) {
-    var sc = (g.src[x.s] || 0) * 2;
-    motsDe(x.t).forEach(function (w) { sc += g.mots[w] || 0; });
-    return sc;
-  }
-  function voter(x, v) {
-    var g = gouts(), avant = g.vus[x.url] || 0; if (avant === v) v = 0; // re-taper annule
-    var d = v - avant;
-    g.src[x.s] = (g.src[x.s] || 0) + d;
-    motsDe(x.t).forEach(function (w) { g.mots[w] = (g.mots[w] || 0) + d; if (!g.mots[w]) delete g.mots[w]; });
-    if (v) g.vus[x.url] = v; else delete g.vus[x.url];
-    var ks = Object.keys(g.vus); if (ks.length > 300) ks.slice(0, ks.length - 300).forEach(function (k) { delete g.vus[k]; });
-    var val = JSON.stringify(g); ETAT.etat["news/gouts"] = val; lsSet("cache_" + C.cle, ETAT);
-    muet = true; envoyer({ action: "etat", k: "news/gouts", v: val }); vibre();
-    dessinerNews(true);
-  }
-  function dessinerNews(force) {
-    var f = fluxNews(), p = NW.panel; if (!p) return;
-    var sig = (f ? f.maj : "") + "|" + ((ETAT.etat || {})["news/gouts"] || "") + "|" + NW.cur;
-    if (!force && sig === NW.sig) return; NW.sig = sig;
-    var y = window.scrollY;
-    if (!f) { p.innerHTML = '<p class="qk-nwp-vide">Pas encore de news. Elles arrivent toutes les 2 h.</p>'; return; }
-    var outils = jsonEtat("news/outils"), note = jsonEtat("news/ia_note"), g = gouts();
-    var rubs = [["tout", "✨ Pour toi"]].concat(RUBS.filter(function (r) { return r[0] !== "outils" || (outils && outils.items && outils.items.length); }));
-    var cur = NW.cur || lsGet("news_onglet_p") || "tout"; if (!rubs.some(function (r) { return r[0] === cur; })) cur = "tout"; NW.cur = cur;
-    var h = '<div class="qk-nwp-tete"><b>📰 News</b><span>mis à jour ' + ilYa(new Date(f.maj).getTime()) + '</span></div><div class="qk-nw-tabs">'
-      + rubs.map(function (r) { return '<button data-r="' + r[0] + '"' + (r[0] === cur ? ' class="on"' : "") + ">" + r[1] + "</button>"; }).join("") + "</div>";
-    if (cur === "outils") {
-      h += '<p class="qk-nwp-k">Repérés par la veille du ' + esc(outils.date || "") + '</p><ul class="qk-nwp-l">' + outils.items.map(function (o) {
-        return '<li><a target="_blank" rel="noopener" href="' + esc(o.url) + '"><b>' + esc(o.nom) + "</b></a><p>" + esc(o.pourquoi || "") + "</p></li>";
-      }).join("") + "</ul>";
-    } else {
-      if (cur === "ia" && note && note.texte) h += '<div class="qk-nwp-note"><p class="qk-nwp-k">Ce que ça change pour toi · ' + esc(note.date || "") + "</p><p>" + esc(note.texte) + "</p></div>";
-      var lab = {}; RUBS.forEach(function (r) { lab[r[0]] = r[1]; });
-      var l = [];
-      (cur === "tout" ? ["pol", "mode", "ia"] : [cur]).forEach(function (r) { (f.rub[r] || []).forEach(function (x) { l.push({ x: x, r: r }); }); });
-      var caches = 0;
-      l = l.filter(function (o) {
-        var v = g.vus[o.x.url] || 0; o.v = v; o.sc = scoreNews(o.x, g);
-        if (v < 0 || (!v && o.sc <= -3)) { caches++; return false; } return true;
-      });
-      l.sort(function (a, b) { return (b.sc - a.sc) || ((b.x.d || 0) - (a.x.d || 0)); });
-      h += '<ul class="qk-nwp-l">' + l.map(function (o, i) {
-        var x = o.x;
-        return '<li><a target="_blank" rel="noopener" href="' + esc(x.url) + '">' + esc(x.t) + '</a><div class="qk-nwp-pied"><small>'
-          + esc([cur === "tout" ? lab[o.r] : "", x.s, ilYa(x.d)].filter(Boolean).join(" · ")) + '</small><span><button data-v="1" data-i="' + i + '"' + (o.v > 0 ? ' class="on"' : "") + '>👍</button><button data-v="-1" data-i="' + i + '">👎</button></span></div></li>';
-      }).join("") + "</ul>";
-      if (!l.length) h += '<p class="qk-nwp-vide">Rien ici pour l\'instant.</p>';
-      h += '<p class="qk-nwp-aide">👍 fait remonter la source et le sujet, 👎 les cache. Plus tu votes, plus « Pour toi » te ressemble.'
-        + (caches ? " " + caches + " article" + (caches > 1 ? "s" : "") + " caché" + (caches > 1 ? "s" : "") + "." : "") + "</p>";
-      NW.liste = l;
-    }
-    p.innerHTML = h;
-    $$("[data-r]", p).forEach(function (b) { b.onclick = function () { NW.cur = b.dataset.r; lsSet("news_onglet_p", NW.cur); dessinerNews(true); window.scrollTo(0, 0); }; });
-    $$("[data-v]", p).forEach(function (b) { b.onclick = function () { var o = NW.liste[+b.dataset.i]; if (o) voter(o.x, +b.dataset.v); }; });
-    window.scrollTo(0, y);
-  }
-  function ongletPages() {
-    var c = [].filter.call(MAIN.querySelectorAll("button,a,[role=tab]"), function (x) { return x.id !== "qk-nwtab" && x.textContent.trim() === "Pages" && !x.closest(".qk-nav,.qk-bar,#qk-nwp"); });
-    return c[0] || null;
-  }
-  function classeActive(tabs) { // la classe que porte un seul onglet = celle de l'onglet actif
-    var cnt = {}; tabs.forEach(function (t) { [].forEach.call(t.classList, function (k) { cnt[k] = (cnt[k] || 0) + 1; }); });
-    var k = Object.keys(cnt).filter(function (k) { return cnt[k] === 1 && k !== "qk-nwtab"; }); return k[0] || null;
-  }
-  function cacherPilote(oui) {
-    NW.caches.forEach(function (o) { o.el.style.display = o.d; }); NW.caches = [];
-    if (!oui) return;
-    var barre = NW.tab.parentNode;
-    for (var n = barre; n && n !== MAIN.parentNode; n = n.parentNode) {
-      for (var s = n.nextElementSibling; s; s = s.nextElementSibling) {
-        if (s === NW.panel || s.contains(NW.panel) || s.tagName === "SCRIPT" || s.tagName === "STYLE" || getComputedStyle(s).position === "fixed") continue;
-        NW.caches.push({ el: s, d: s.style.display }); s.style.display = "none";
-      }
-      if (n === MAIN) break;
-    }
-  }
-  function montrerNews(oui) {
-    NW.on = oui; var tabs = [].slice.call(NW.tab.parentNode.children).filter(function (x) { return x.tagName === NW.tab.tagName; });
-    var k = NW.tab.dataset.actif;
-    if (oui) {
-      tabs.forEach(function (t) { if (t !== NW.tab && k) t.classList.remove(k); t.setAttribute("aria-selected", "false"); });
-      if (k) NW.tab.classList.add(k); NW.tab.setAttribute("aria-selected", "true");
-      NW.panel.hidden = false; cacherPilote(true); dessinerNews(true); window.scrollTo(0, 0);
-    } else {
-      if (k) NW.tab.classList.remove(k); NW.tab.setAttribute("aria-selected", "false");
-      NW.panel.hidden = true; cacherPilote(false);
-    }
-  }
-  function newsPilote() {
-    var pages = ongletPages(); if (!pages) return;
-    if (!NW.tab || !NW.tab.isConnected) {
-      var tabs = [].slice.call(pages.parentNode.children).filter(function (x) { return x.tagName === pages.tagName; });
-      var t = pages.cloneNode(false); t.id = "qk-nwtab"; t.classList.add("qk-nwtab"); t.removeAttribute("href"); t.removeAttribute("onclick"); t.textContent = "📰 News";
-      var act = classeActive(tabs); if (act) { t.dataset.actif = act; t.classList.remove(act); }
-      if (t.tagName === "BUTTON") t.type = "button";
-      pages.parentNode.insertBefore(t, pages.nextSibling); NW.tab = t;
-      t.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); if (!NW.on) montrerNews(true); }, true);
-      pages.parentNode.addEventListener("click", function (e) { if (NW.on && !NW.tab.contains(e.target)) montrerNews(false); }, true);
-      if (NW.on) setTimeout(function () { montrerNews(true); }, 0);
-    }
-    var barre = NW.tab.parentNode, ancre = barre;
-    while (ancre.parentNode && ancre.parentNode !== MAIN && ancre.parentNode !== document.body) ancre = ancre.parentNode;
-    if (!NW.panel) { NW.panel = el("section"); NW.panel.id = "qk-nwp"; NW.panel.hidden = true; }
-    if (!NW.panel.isConnected || NW.panel.previousElementSibling !== ancre) ancre.parentNode.insertBefore(NW.panel, ancre.nextSibling);
-    if (NW.on) { cacherPilote(true); dessinerNews(false); }
-  }
   function rendre() {
     if (!PRET) return;
     var a = document.activeElement; if (a && ZONE.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox")) return;
     var y = window.scrollY; ZONE.style.minHeight = ZONE.offsetHeight + "px"; // la page ne saute pas pendant la mise à jour
-    if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} try { newsPilote(); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
+    if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
-  }
-  // Anciennes pages pensées en clair (ex. Agent immo) : tout fond clair laissé par leur CSS devient sombre, sinon texte clair sur blanc.
-  function lum(c) { var m = c && c.match(/rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[,\/ ]+([\d.]+))?/); if (!m || (m[4] !== undefined && +m[4] < .4)) return -1; return (+m[1] * .3 + +m[2] * .59 + +m[3] * .11) / 255; }
-  function assombrir() {
-    var h = document.documentElement; if (!MAIN || h.classList.contains("qk-mc") || h.classList.contains("qk-pv")) return;
-    $$("*", MAIN).forEach(function (x) {
-      if (x.closest(".qk-nav,.qk-bar,#qk-zone,.qk-ov,#qk-toast")) return;
-      var cs = getComputedStyle(x), b = lum(cs.backgroundColor);
-      if (b > .78) {
-        x.style.setProperty("background-color", b > .96 ? "var(--card)" : "var(--line2)", "important");
-        x.style.setProperty("background-image", "none", "important");
-        if (lum(cs.borderTopColor) > .7) x.style.setProperty("border-color", "var(--line2)", "important");
-        if (lum(cs.color) < .45) x.style.setProperty("color", "var(--ink)", "important");
-      }
-      if (/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && lum(cs.color) > .6 && b > .78) x.style.setProperty("color", "var(--ink)", "important");
-    });
-  }
-  var ASS = null;
-  function suivreAssombrir() {
-    assombrir(); if (MAIN.__qkAss) return; MAIN.__qkAss = 1;
-    new MutationObserver(function () { clearTimeout(ASS); ASS = setTimeout(assombrir, 80); }).observe(MAIN, { childList: true, subtree: true });
   }
   var NOEUD = null, UNEFOIS = false;
   function demarrer(cfgEl) {
     NOEUD = cfgEl;
     C = JSON.parse(cfgEl.textContent); C.cle = C.page;
     MAIN = cfgEl.closest("main") || cfgEl.parentElement;
-    setTimeout(function () { try { suivreAssombrir(); } catch (e) {} }, 0);
     document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre");
     var css = C.kit.replace(/kit\.js.*$/, "kit.css");
     if (!$$("link[rel=stylesheet]").some(function (x) { return /qg-d4bd3c8e\/kit\.css/.test(x.href); })) { var st = el("link"); st.rel = "stylesheet"; st.href = css; document.head.appendChild(st); }
