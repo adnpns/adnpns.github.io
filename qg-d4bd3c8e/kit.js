@@ -694,16 +694,18 @@
     });
   }
   function feuilleTete() {
-    var box = el("form", "qk-tete"), proj = "creuser";
+    var box = el("form", "qk-tete"), proj = "creuser", dom = grDefaut(proj);
     box.innerHTML = '<h3>💭 Noter une idée</h3><p class="qk-sub">Écris, puis oublie. C\'est gardé au frais 🧊, rien ne se perd.</p>'
       + '<textarea name="titre" rows="3" placeholder="Une idée, un truc à ne pas oublier…"></textarea>'
       + '<p class="qk-lbl">Ranger ailleurs ? (pas obligé)</p><div class="qk-chips">' + C.ordre.map(function (k) { return '<button type="button" data-p="' + k + '"' + (k === proj ? ' class="on"' : "") + ">" + (EMO[k] || "") + " " + esc(C.projets[k].nom) + "</button>"; }).join("") + "</div>"
+      + '<p class="qk-lbl">Domaine de la grille</p><div class="qk-chips qk-doms">' + GR_CHOIX.map(function (c) { return '<button type="button" data-d="' + c[0] + '"' + (c[0] === dom ? ' class="on"' : "") + ">" + esc(c[1]) + "</button>"; }).join("") + "</div>"
       + '<label class="qk-auj"><input type="checkbox" name="auj"> À faire aujourd\'hui</label><button class="qk-go">Noter</button>';
     feuille(box, function () { setTimeout(function () { box.titre.focus(); }, 120); });
-    $$(".qk-chips button", box).forEach(function (b) { b.onclick = function () { proj = b.dataset.p; $$(".qk-chips button", box).forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
+    $$(".qk-chips button[data-p]", box).forEach(function (b) { b.onclick = function () { proj = b.dataset.p; dom = grDefaut(proj); $$("button[data-p]", box).forEach(function (x) { x.classList.toggle("on", x === b); }); $$("button[data-d]", box).forEach(function (x) { x.classList.toggle("on", x.dataset.d === dom); }); }; });
+    $$("button[data-d]", box).forEach(function (b) { b.onclick = function () { dom = b.dataset.d; $$("button[data-d]", box).forEach(function (x) { x.classList.toggle("on", x === b); }); }; });
     box.onsubmit = function (e) {
       e.preventDefault(); var titre = box.titre.value.trim(); if (!titre) { box.titre.focus(); return; }
-      var auj = box.auj.checked, t = { id: proj + "-" + Math.random().toString(36).slice(2, 8), projet: proj, titre: titre, statut: "a_faire", priorite: auj ? 2 : 3, aujourdhui: auj, fiche: auj ? {} : { congele: true }, liens: [], note: "" };
+      var auj = box.auj.checked, t = { id: proj + "-" + Math.random().toString(36).slice(2, 8), projet: proj, titre: titre, statut: "a_faire", priorite: auj ? 2 : 3, aujourdhui: auj, fiche: auj ? {} : { congele: true }, liens: [], note: "", grille: dom };
       majLocale(t); muet = true; envoyer({ action: "tache", tache: t, par: "QG" }); fermer(); vibre();
       toast(auj ? "Noté ✓ C'est pour aujourd'hui." : "Noté ✓ Gardé au frais, tu peux l'oublier."); rendre();
     };
@@ -821,6 +823,105 @@
   }
   window.addEventListener("hashchange", function () { visee = null; allerA(); });
 
+  // ---------- Grille 2027 (13/12) : données dans C.grille (grille.json) ; cases liées aux tâches ----------
+  var GR_CHOIX = [["argent", "Argent"], ["boutique", "Boutique ADN · Iconic"], ["stylisme", "Stylisme & carrière"], ["mc", "Mauvais Cabots"], ["sport", "Sport & santé"], ["pauline", "Pauline & proches"], ["calme", "Calme & organisation"], ["visibilite", "Visibilité"], ["hors", "Hors grille"]];
+  var GR_DEFAUT = { argent: "argent", boutique: "boutique", mc: "mc", stylisme: "stylisme", emploi: "stylisme", sport: "sport", po: "pauline", reels: "visibilite", outils: "calme", idees: "hors", creuser: "hors" };
+  var GR_PERIODE = { "chaque jour": "jour", "chaque semaine": "semaine", "chaque mois": "mois" };
+  function grDefaut(projet) { return GR_DEFAUT[projet] || "hors"; }
+  function grPeriode(ry) {
+    var p = GR_PERIODE[ry]; if (!p) return "";
+    var d = new Date(), mm = ("0" + (d.getMonth() + 1)).slice(-2);
+    if (p === "jour") return jour();
+    if (p === "mois") return d.getFullYear() + "-" + mm;
+    var l = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); // lundi de la semaine
+    return l.getFullYear() + "-" + ("0" + (l.getMonth() + 1)).slice(-2) + "-" + ("0" + l.getDate()).slice(-2);
+  }
+  function grTache(c) { if (!c.tache) return null; return ETAT.taches.filter(function (t) { return t.id === c.tache; })[0] || null; }
+  function grCoche(c) {
+    var t = grTache(c);
+    if (GR_PERIODE[c.ry]) return ((ETAT.etat || {})["grille/" + c.k + "@" + grPeriode(c.ry)] === "1") || !!(t && t.statut === "fait" && String(t.maj).slice(0, 10) === jour());
+    if (t) return t.statut === "fait";
+    return (ETAT.etat || {})["grille/" + c.k] === "1";
+  }
+  function grCocher(c, on) {
+    var t = grTache(c);
+    if (t && !GR_PERIODE[c.ry]) { changerTache(t, { statut: on ? "fait" : "a_faire" }); return; } // « 1 fois » liée : la tâche fait foi
+    var k = "grille/" + c.k + (GR_PERIODE[c.ry] ? "@" + grPeriode(c.ry) : ""), v = on ? "1" : "0";
+    ETAT.etat = ETAT.etat || {}; ETAT.etat[k] = v; lsSet("cache_" + C.cle, ETAT); envoyer({ action: "etat", k: k, v: v }); rendre();
+  }
+  function grCases() { var r = []; ((C.grille && C.grille.domaines) || []).forEach(function (d) { d.cases.forEach(function (c) { r.push({ c: c, d: d }); }); }); return r; }
+  function grCaseParK(k) { var x = grCases().filter(function (y) { return y.c.k === k; })[0]; return x || null; }
+  function grGeste() { // plus petit geste : d'abord la liste « petit », puis le reste de la grille
+    var toutes = grCases(), pet = ((C.grille && C.grille.petit) || []), ordre = [];
+    pet.forEach(function (k) { var x = toutes.filter(function (y) { return y.c.k === k; })[0]; if (x) ordre.push(x); });
+    toutes.forEach(function (x) { if (ordre.indexOf(x) < 0) ordre.push(x); });
+    var g = ordre.filter(function (x) { return !grCoche(x.c); })[0];
+    return g ? { c: g.c, d: g.d, t: grTache(g.c) } : null;
+  }
+  function grCase(c) {
+    var t = grTache(c), on = grCoche(c);
+    return '<li class="gr-c' + (on ? " on" : "") + '"><label><input type="checkbox" data-gk="' + esc(c.k) + '"' + (on ? " checked" : "") + '><span class="gr-t">' + esc(c.t) + "</span></label>"
+      + '<span class="gr-ry">' + esc(c.ry) + "</span>" + (t ? '<button type="button" class="gr-v" data-gfiche="' + esc(t.id) + '">tâche ↗</button>' : "") + "</li>";
+  }
+  function grDomaine(d, mode) {
+    var cpt = d.cases.filter(grCoche).length, liees = d.cases.map(function (c) { return c.tache; });
+    var libres = ETAT.taches.filter(function (t) { return t.grille === d.cle && t.statut !== "fait" && liees.indexOf(t.id) < 0; }).sort(tri);
+    var h = '<section class="gr-dom" style="--k:var(--h' + d.h + ')"><h2>' + esc(d.nom) + ' <small>' + cpt + " / " + d.cases.length + "</small></h2><ul>" + d.cases.map(grCase).join("") + "</ul>";
+    if (libres.length) h += '<p class="gr-lab">Tâches de ce domaine, sans case</p><ul class="gr-libres">' + libres.map(function (t) { return '<li><button type="button" data-gfiche="' + esc(t.id) + '">' + esc(t.titre) + "</button></li>"; }).join("") + "</ul>";
+    if (mode === "page") h += '<textarea data-n="g-note-' + esc(d.code) + '" aria-label="Notes du domaine ' + esc(d.nom) + '" placeholder="Ce qui bloque, une idée, une action à changer… (Claude le lira)"></textarea>';
+    return h + "</section>";
+  }
+  function grHors() {
+    var l = ETAT.taches.filter(function (t) { return t.statut !== "fait" && (!t.grille || t.grille === "hors"); }).sort(tri);
+    if (!l.length) return "";
+    return '<details class="gr-hors"><summary>Hors grille (' + l.length + ")</summary><ul>" + l.map(function (t) {
+      var sel = '<select data-hors="' + esc(t.id) + '" aria-label="Domaine de grille">' + GR_CHOIX.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === (t.grille || "hors") ? " selected" : "") + ">" + esc(c[1]) + "</option>"; }).join("") + "</select>";
+      return '<li><button type="button" class="gr-ht" data-gfiche="' + esc(t.id) + '">' + esc(t.titre) + "<small>" + esc((C.projets[t.projet] || {}).nom || t.projet) + "</small></button>" + sel
+        + '<button type="button" class="gr-ok" data-gdone="' + esc(t.id) + '" aria-label="Fait">✓</button></li>';
+    }).join("") + "</ul></details>";
+  }
+  function grMandala() {
+    return '<div class="gr-mandala">' + ((C.grille && C.grille.domaines) || []).map(function (d) {
+      return '<div class="gr-mb" style="--k:var(--h' + d.h + ')"><b>' + esc(d.nom) + "</b>" + d.cases.map(function (c) { return '<span class="gr-mc' + (grCoche(c) ? " ok" : "") + '">' + esc(c.t) + "</span>"; }).join("") + "</div>";
+    }).join("") + "</div>";
+  }
+  function rendreGrille(el) {
+    var G = C.grille; if (!G || !G.domaines) { el.innerHTML = ""; return; }
+    var af = document.activeElement; if (af && el.contains(af) && (af.tagName === "TEXTAREA" || af.tagName === "SELECT" || (af.tagName === "INPUT" && af.type !== "checkbox"))) return; // on ne redessine pas pendant une saisie
+    var mode = C.page === "grille" ? "page" : "accueil", todas = grCases(), tot = todas.filter(function (x) { return grCoche(x.c); }).length, n = todas.length;
+    var ouvert = {}; $$("details", el).forEach(function (d) { ouvert[d.className] = d.open; });
+    var g = grGeste(), h = "";
+    if (mode === "page") h += '<p class="gr-sur">Méthode du mandala · 1 objectif, 8 domaines, 64 petites actions</p><h1>Grille 2027</h1><p class="gr-lead">' + esc(G.objectif) + "</p>";
+    h += g ? '<div class="gr-geste" style="--k:var(--h' + g.d.h + ')"><p class="gr-pt">Ton plus petit geste maintenant</p><p class="gr-gt">' + esc(g.c.t) + '</p><p class="gr-gs">' + esc(g.d.nom) + " · " + esc(g.c.ry) + '</p><button type="button" class="gr-gb" data-gfait="' + esc(g.c.k) + '">C\'est fait ✓</button></div>'
+      : '<div class="gr-geste"><p class="gr-gt">Tout est coché. Bravo, vraiment. 🎉</p></div>';
+    h += '<p class="gr-tot">' + (tot === 0 ? "Aucune case encore. Aucune urgence." : tot === 1 ? "1 case faite. C'est lancé." : tot + " cases faites sur " + n + ". Ça avance.") + "</p>";
+    if (mode === "page") {
+      h += '<div class="gr-barre"><div class="gr-jauge"><i style="width:' + Math.round(100 * tot / (n || 1)) + '%"></i></div></div>' + grMandala();
+      h += '<div class="gr-mode"><b>Comment s\'en servir</b><ol>' + (G.mode || []).map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ol></div>";
+      h += G.domaines.map(function (d) { return grDomaine(d, mode); }).join("");
+    } else {
+      h += '<details class="gr-tout"><summary>Voir toute la grille (8 domaines, 64 cases)</summary>' + G.domaines.map(function (d) { return grDomaine(d, mode); }).join("") + "</details>";
+    }
+    h += grHors();
+    el.innerHTML = h;
+    $$("details", el).forEach(function (d) { if (ouvert[d.className] !== undefined) d.open = ouvert[d.className]; });
+    if (!el.__gr) { // délégation : une seule fois par conteneur
+      el.__gr = 1;
+      el.addEventListener("change", function (e) {
+        var x = e.target;
+        if (x.matches && x.matches("input[data-gk]")) { var y = grCaseParK(x.dataset.gk); if (y) grCocher(y.c, x.checked); }
+        else if (x.matches && x.matches("select[data-hors]")) { var t = ETAT.taches.filter(function (z) { return z.id === x.dataset.hors; })[0]; if (t) changerTache(t, { grille: x.value }); }
+      });
+      el.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("button"); if (!b) return;
+        if (b.dataset.gfait) { var y = grCaseParK(b.dataset.gfait); if (y) grCocher(y.c, true); }
+        else if (b.dataset.gdone) { var t = ETAT.taches.filter(function (z) { return z.id === b.dataset.gdone; })[0]; if (t) changerTache(t, { statut: "fait" }); }
+        else if (b.dataset.gfiche) { var f = ETAT.taches.filter(function (z) { return z.id === b.dataset.gfiche; })[0]; if (f) feuilleFiche(f); }
+      });
+    }
+  }
+  window.QK_GRILLE = { geste: function () { return grGeste(); }, cocher: function (k, on) { var y = grCaseParK(k); if (y) grCocher(y.c, on); } };
+
   // ---------- rendu ----------
   var MAIN, ZONE;
   function rendre() {
@@ -828,6 +929,7 @@
     var a = document.activeElement; if (a && ZONE.contains(a) && (a.tagName === "TEXTAREA" || a.tagName === "INPUT" && a.type !== "checkbox")) return;
     var y = window.scrollY; ZONE.style.minHeight = ZONE.offsetHeight + "px"; // la page ne saute pas pendant la mise à jour
     if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
+    var gEl = document.getElementById("gr"); if (gEl) rendreGrille(gEl); // 13/12 : Grille 2027 (accueil ou page grille)
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
     appliquerEtat(MAIN); allerA(); objectif();
   }
