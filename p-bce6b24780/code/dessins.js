@@ -41,13 +41,24 @@ const FORMES={triangle:"triangulaire à bord rouge","triangle-inv":"triangle poi
 window.panneauSVG=p=>`<svg viewBox="0 0 100 100" role="img" aria-label="Panneau ${FORMES[p.forme]||""}${p.texte?" marqué "+p.texte:""}">${panneauG(p)}</svg>`;
 const parId=id=>(window.CODE_DATA.panneaux.find(p=>p.id===id)||{forme:"rond-rouge"});
 
+// ---- ma voiture (vue de dessus, avant vers le haut), selon « Mon garage » : window.GARAGE = {c:couleur, acc:[...]}
+window.voitureMoi=function(G){G=G||window.GARAGE||{};const c=G.c||"#E5432B",a=G.acc||[],fonce=c==="#1B1714";
+ let s=`<rect x="-11" y="-19" width="22" height="38" rx="4" fill="${c}" stroke="${fonce?"#F1EBE1":N}" stroke-width="2"/>`;
+ if(a.includes("bandes"))s+=`<rect x="-4" y="-18" width="2.4" height="36" fill="#F1EBE1"/><rect x="1.6" y="-18" width="2.4" height="36" fill="#F1EBE1"/>`;
+ s+=`<rect x="-8" y="-12" width="16" height="9" fill="#ffd9d2"/>`;
+ if(a.includes("toit"))s+=`<rect x="-8" y="-2" width="16" height="11" fill="${fonce?"#F1EBE1":N}"/>`;
+ if(a.includes("phares"))s+=`<rect x="-9" y="-19" width="5" height="3" fill="#F2C230"/><rect x="4" y="-19" width="5" height="3" fill="#F2C230"/>`;
+ if(a.includes("aileron"))s+=`<rect x="-13" y="16" width="26" height="4" fill="${fonce?"#E5432B":N}"/>`;
+ if(a.includes("plaque"))s+=`<rect x="-6" y="19" width="12" height="3.5" fill="#fff" stroke="${N}" stroke-width=".6"/>`;
+ if(a.includes("a"))s+=`<circle cx="6" cy="12" r="3.4" fill="#fff"/><text x="6" y="14" font-size="5.4" text-anchor="middle" fill="#E5432B" font-family="Rubik Mono One,monospace">A</text>`;
+ return s};
 // ---- scènes
 const SOL="#E3DBCD",ROUTE="#55504A",TR="#F4F1EA";
 function veh(t,x,y,ang){
  const g=(inner)=>`<g transform="translate(${x},${y}) rotate(${ang||0})">${inner}</g>`;
  switch(t){
  case "voiture":return g(`<rect x="-11" y="-19" width="22" height="38" rx="4" fill="${B}"/><rect x="-8" y="-12" width="16" height="9" fill="#cfe0ff"/>`);
- case "moi":return g(`<rect x="-11" y="-19" width="22" height="38" rx="4" fill="#E5432B" stroke="${N}" stroke-width="2"/><rect x="-8" y="-12" width="16" height="9" fill="#ffd9d2"/>`);
+ case "moi":return g(window.voitureMoi());
  case "bus":return g(`<rect x="-13" y="-36" width="26" height="72" rx="3" fill="#2F8F4E"/><rect x="-10" y="-32" width="20" height="8" fill="#d8f0de"/>`);
  case "camion":return g(`<rect x="-14" y="-40" width="28" height="80" fill="#8A8278"/><rect x="-12" y="-40" width="24" height="16" fill="#5d564f"/>`);
  case "pompiers":return g(`<rect x="-13" y="-30" width="26" height="60" rx="3" fill="${R}"/><rect x="-10" y="-26" width="20" height="6" fill="#4d8cff" class="blink"/>`);
