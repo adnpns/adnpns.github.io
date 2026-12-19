@@ -189,7 +189,7 @@
     [/agences|prospection|relances? .*stylisme|stylisme.*relance|missions? stylisme/i, "📊 Prospection stylisme", GS + "1-m4rSS0O6tYqmuxvG008pg0i6d1dtONySOnaGQAYcJk/edit"],
     [/brouillon|gmail|relance/i, "✉️ Brouillons Gmail", "GMAIL#drafts"],
     [/stock|étiquette|avis prix|ADN\d{3}|inventaire|\bréfs?\b|floor|cuirs?\b|grosses pièces/i, "📊 Suivi ADN (stock, prix)", GS + "1RjJ8-o_KHMBeGc-_9ZjtHtQKCQWPwatBJQgtV6T2iMg/edit"],
-    [/Pauline|dépôt/i, "📊 Suivi Adrien & Pauline", GS + "1M7l-TH8AFx81MViSX--SsDI8_J0-x18-oUSC8iQt22g/edit"],
+    [/Pauline|dépôt/i, "📊 Suivi Adrien & Po", GS + "1M7l-TH8AFx81MViSX--SsDI8_J0-x18-oUSC8iQt22g/edit"],
     [/stories|stickers|photo de profil|posts? .*marque/i, "🎨 DA ADN prête à utiliser", GD + "drive/folders/1YQCJGJlOl3u2b87YvMU3Mc-ZsincdWGW"],
     [/insta/i, "📷 Instagram", "https://www.instagram.com/"],
     [/vinted/i, "🛍 Vinted", "https://www.vinted.fr/"],
@@ -546,14 +546,14 @@
       ["chaque jour dès 10 h", "⏸", "Projets en plan", "Si un sujet (Argent, MC, ADN, Emploi, Styling, Sport) n'a pas bougé depuis 7 jours, tu reçois une notif avec la prochaine étape. Chaque projet au plus une fois par semaine. Script Google du QG (qg/Suivi.js) ; la notif part du Mac à son réveil.", "☁️ + 💻", "on"],
       ["dimanche dès 18 h", "🗓", "Bilan de la semaine", "Un mail « Ta semaine » : ce que tu as coché par sujet, ce qui est en retard, les projets à reprendre et la suite de chacun. Marche même Mac éteint (qg/Suivi.js).", "☁️ Toujours", "on"],
       ["toutes les 30 min", "✳︎", "Sessions Claude → QG", "La liste de tes sessions Claude Code rangées dans un groupe arrive dans le QG (Pages › Sessions Claude, et dans chaque sujet), avec un lien qui ouvre la session sur le Mac. Tourne sur le Mac (systeme-prive/sessions_qg.py, lanceur com.adn.sessions-qg).", "💻 Mac allumé", "on"],
-      ["en quelques secondes", "🔁", "Rappels ↔ QG", "Chaque nouveau rappel, dans TOUTES tes listes (Rappels, Stylisme, ADN, Mauvais Cabots, Santé & Perso, Motivation, Divers), est rangé dans le bon sujet du QG ; les doublons sont reliés au lieu d'être recréés. (iPhone, Siri, Mac) arrive dans le QG avec sa date : s'il commence par « MC · », « Argent · », « Pauline · »… (raccourci « Note QG ») il va direct dans ce projet, sinon dans « 🎙 À trier ». Tu coches d'un côté, ça se coche de l'autre. Rien n'est jamais supprimé. Les rappels répétés (code de la route) gardent la même tâche. Tourne sur le Mac (systeme-prive/rappels_sync.py, lanceur com.adn.rappels-sync).", "💻 Mac allumé", "on"],
-      ["toutes les 10 min", "🚗", "Code : défis de Pauline", "Quand Pauline lance un défi ou un duel dans l'appli Code, tu reçois une notif qui ouvre l'appli. Lit la petite base du duo (Apps Script à part, code-route/duo), rien d'autre. Les 3 rappels du code (8 h 45, 12 h 30, 19 h 15) partent aussi du Mac (relais-notifs/rappel_code.py). Lanceurs com.adn.duo-code et com.adn.rappel-code.", "📲 1 notif par défi · 💻 Mac allumé", "on"]]],
+      ["en quelques secondes", "🔁", "Rappels ↔ QG", "Chaque nouveau rappel, dans TOUTES tes listes (Rappels, Stylisme, ADN, Mauvais Cabots, Santé & Perso, Motivation, Divers), est rangé dans le bon sujet du QG ; les doublons sont reliés au lieu d'être recréés. (iPhone, Siri, Mac) arrive dans le QG avec sa date : s'il commence par « MC · », « Argent · », « Po · »… (raccourci « Note QG ») il va direct dans ce projet, sinon dans « 🎙 À trier ». Tu coches d'un côté, ça se coche de l'autre. Rien n'est jamais supprimé. Les rappels répétés (code de la route) gardent la même tâche. Tourne sur le Mac (systeme-prive/rappels_sync.py, lanceur com.adn.rappels-sync).", "💻 Mac allumé", "on"],
+      ["toutes les 10 min", "🚗", "Code : défis de Po", "Quand Po lance un défi ou un duel dans l'appli Code, tu reçois une notif qui ouvre l'appli. Lit la petite base du duo (Apps Script à part, code-route/duo), rien d'autre. Les 3 rappels du code (8 h 45, 12 h 30, 19 h 15) partent aussi du Mac (relais-notifs/rappel_code.py). Lanceurs com.adn.duo-code et com.adn.rappel-code.", "📲 1 notif par défi · 💻 Mac allumé", "on"]]],
     ["Toutes les 2 h", [
       ["toutes les 2 h", "📰", "Les news", "Politique (Le Monde, franceinfo, Libération), mode (Vogue, M le Monde, WWD, Highsnobiety, Google Actualités) et IA (nouvelles versions de Claude Code, OpenAI, Google Actualités sur Claude et ChatGPT). Le script du QG lit directement les journaux : ni Claude ni le Mac, donc ça ne tombe pas en panne et ça ne coûte rien.", "QG « 📰 Les news »", "on"]]],
     ["Chaque matin", [
       ["7 h", "☀️", "Brief du matin", "Lit ta liste du QG, ton agenda et tes mails, puis choisit ta tâche n°1. Prépare aussi la news politique et la news mode du jour.", "📲 3 notifs · QG « Ce matin »", "on", "brief"],
       ["7 h", "📡", "Relais des notifs", "Envoie les 3 notifs du brief sur ton iPhone, puis les range ici, en haut du QG.", "📲 Notif", "on"],
-      ["9 h", "🌸", "Cycle de Pauline", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde). Rappelle aussi ses dates clés (anniversaire 11/01, premier date 7/05, Saint-Valentin, Noël) 2 semaines avant et la veille.", "📲 Notif (seulement ces jours-là)", "on"]]],
+      ["9 h", "🌸", "Cycle de Po", "À partir des dates notées dans la carte « Cycle » du QG : prévient 5 jours avant ses règles (phase plus sensible), la veille, puis demande « Ça a commencé ? » le jour prévu (tous les 2 jours si ça tarde). Rappelle aussi ses dates clés (anniversaire 11/01, premier date 7/05, Saint-Valentin, Noël) 2 semaines avant et la veille.", "📲 Notif (seulement ces jours-là)", "on"]]],
     ["Chaque soir", [
       ["21 h", "🌙", "Bilan du soir", "Du dimanche au jeudi : ce qui a avancé, ce qui a coincé, ta priorité de demain. Ta réponse est rangée dans ton Journal. Range aussi les mails « Lecture ».", "✉️ Mail", "on"]]],
     ["Chaque lundi", [
@@ -563,7 +563,7 @@
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
       ["10 h", "🧰", "Agent de veille GitHub + IA", "Écrit « ce que ça change pour toi » (nouveautés Claude/ChatGPT) dans l'onglet 🤖 IA. Cherche sur GitHub le top 5 de la semaine pour Claude, Mac, iPhone, tes business et toi, lit le code, et range chaque outil dans 🧰 Outils avec sa fiche : à quoi ça sert, comment, verdict ✅/⚠️/❌. Revérifie aussi les anciens (mis à jour ? abandonnés ?). N'installe rien sans ton OK.", "QG « 🧰 Outils »", "on"]]],
     ["Chaque dimanche", [
-      ["20 h", "💛", "Liste Pauline", "Les nouveaux messages de Pauline deviennent des idées dans l’onglet 💛 Po du QG.", "💻 Mac allumé", "on"]]],
+      ["20 h", "💛", "Liste Po", "Les nouveaux messages de Po deviennent des idées dans l’onglet 💛 Po du QG.", "💻 Mac allumé", "on"]]],
     ["Chaque mois", [
       ["Le 1er", "🔎", "Contrôle du site Mauvais Cabots", "Pages, Google, visibilité : un point court.", "💻 Mac allumé", "on"]]],
     ["En continu", [
@@ -825,7 +825,7 @@
   window.addEventListener("hashchange", function () { visee = null; allerA(); });
 
   // ---------- Grille 2027 (13/12) : données dans C.grille (grille.json) ; cases liées aux tâches ----------
-  var GR_CHOIX = [["argent", "Argent"], ["boutique", "Boutique ADN · Iconic"], ["stylisme", "Stylisme & carrière"], ["mc", "Mauvais Cabots"], ["sport", "Sport & santé"], ["pauline", "Pauline & proches"], ["calme", "Calme & organisation"], ["visibilite", "Visibilité"], ["hors", "Hors grille"]];
+  var GR_CHOIX = [["argent", "Argent"], ["boutique", "Boutique ADN · Iconic"], ["stylisme", "Stylisme & carrière"], ["mc", "Mauvais Cabots"], ["sport", "Sport & santé"], ["pauline", "Po & proches"], ["calme", "Calme & organisation"], ["visibilite", "Visibilité"], ["hors", "Hors grille"]];
   var GR_DEFAUT = { argent: "argent", boutique: "boutique", mc: "mc", stylisme: "stylisme", emploi: "stylisme", sport: "sport", po: "pauline", reels: "visibilite", outils: "calme", idees: "hors", creuser: "hors" };
   var GR_PERIODE = { "chaque jour": "jour", "chaque semaine": "semaine", "chaque mois": "mois" };
   function grDefaut(projet) { return GR_DEFAUT[projet] || "hors"; }
