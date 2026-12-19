@@ -939,7 +939,7 @@
     NOEUD = cfgEl;
     C = JSON.parse(cfgEl.textContent); C.cle = C.page;
     MAIN = cfgEl.closest("main") || cfgEl.parentElement;
-    document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre");
+    document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre"); if (C.clair || /comptoir/.test(location.pathname)) document.documentElement.classList.add("qk-clair"); // 19/12 : Comptoir écrit en dur sur fond blanc, il reste en clair même si le téléphone est en sombre
     var css = C.kit.replace(/kit\.js.*$/, "kit.css");
     if (!$$("link[rel=stylesheet]").some(function (x) { return /qg-d4bd3c8e\/kit\.css/.test(x.href); })) { var st = el("link"); st.rel = "stylesheet"; st.href = css; document.head.appendChild(st); }
     if (window.__qkCode) lsSet("code", window.__qkCode); else if (!lsGet("code")) try { var ap = localStorage.getItem("ap_code"); if (ap) lsSet("code", ap); } catch (e) {}

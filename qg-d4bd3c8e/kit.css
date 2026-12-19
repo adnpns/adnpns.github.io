@@ -382,3 +382,7 @@ html.qk.qk-mc a.act-btn{color:#fff}
 #gr .gr-ok{font-size:18px;padding:4px 8px}
 
 @media (prefers-reduced-motion: reduce){#gr .gr-jauge i{transition:none}}
+
+/* 19/12 : pages qui restent en clair (Comptoir) même si le téléphone est en mode sombre */
+html.qk.qk-clair:root,html.qk.qk-clair.qk-sombre:root{--bg:#f6f4f0;--card:#fff;--ink:#1d1c1a;--fg:#1d1c1a;--mute:#75716a;--mut:#75716a;--line:#e4e0d8;--acc:#1d1c1a;--or:#9c7a46;--alert:#f6e7e2;--doux:#efece6;color-scheme:light}
+@media (prefers-color-scheme:dark){html.qk.qk-clair:root{--bg:#f6f4f0;--card:#fff;--ink:#1d1c1a;--fg:#1d1c1a;--mute:#75716a;--mut:#75716a;--line:#e4e0d8;--acc:#1d1c1a;--or:#9c7a46;--alert:#f6e7e2;--doux:#efece6;color-scheme:light}}
