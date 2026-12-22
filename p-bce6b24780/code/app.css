@@ -275,10 +275,18 @@ p,h2,.q,.jj-q{text-wrap:pretty}
 .tuile .nroute{height:100px;width:auto;flex:none}
 .heros+.titre h1{font-size:23.5px}
 @media (max-width:360px){.heros+.titre h1{font-size:20px}.hx{font-size:46px}}
-.heros.bas{padding:16px 18px;margin-top:-14px}.heros.bas .nroute{height:190px}.heros.bas.d2 .nroute{width:62%}
+.heros.bas{padding:16px 18px}.suivante+.heros.bas{margin-top:-14px}.heros.bas .nroute{height:190px}.heros.bas.d2 .nroute{width:62%}
 .heros.bas .hx{bottom:18px}
 .frac{display:flex;align-items:flex-end;gap:4px}.frac em{font-family:var(--mono);font-style:normal;font-size:24px;line-height:1;letter-spacing:-.05em;min-width:62px}
 .cj .tard{flex:none}.actions .gros{margin:0}
 @media (max-width:360px){.cj .tard{padding:2px 5px;font-size:13px}.frac em{font-size:20px;min-width:52px}.heros.bas.d2 .hx{font-size:38px}}
 .hx.long{font-size:46px}.heros.bas{margin-bottom:20px}
 @media (max-width:360px){.hx.long{font-size:34px}}
+/* finition : l'unité collée au chiffre, l'action avant le décor */
+.heros.d1:not(.rate){display:flex;align-items:flex-end;gap:10px}.heros.d1:not(.rate) .nroute{width:auto;flex:none}
+.heros.d1:not(.rate) .hx{position:static;margin-bottom:13px}
+.heros.bas .nroute{height:132px}.heros.bas .hx{font-size:44px}.heros.bas.d1 .hx{margin-bottom:6px}.heros.bas.d2 .nroute{width:auto;max-width:62%}
+.heros+.titre{margin-top:20px}
+.etape.retard .petit{color:var(--rouge-txt);font-weight:700}
+.face-l em{font-family:var(--mono);font-style:normal;font-weight:400;font-size:26px;letter-spacing:-.05em;margin-left:4px}
+@media (max-width:360px){.menu b{font-size:19px;white-space:nowrap}.menu span{font-size:15px}}
