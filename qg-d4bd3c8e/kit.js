@@ -13,7 +13,15 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function lsGet(k) { try { return JSON.parse(localStorage.getItem("qgk_" + k)); } catch (e) { return null; } }
-  function lsSet(k, v) { try { localStorage.setItem("qgk_" + k, JSON.stringify(v)); } catch (e) {} }
+  function lsSet(k, v) {
+    var x = JSON.stringify(v);
+    try { localStorage.setItem("qgk_" + k, x); } catch (e) { menageCache(); try { localStorage.setItem("qgk_" + k, x); } catch (e2) {} } // mémoire pleine : on vide les vieilles copies, jamais la file d'envoi
+  }
+  // 22/12 : une seule copie des données pour toutes les pages d'un site. Avant, chaque page gardait la sienne (≈ 0,5 Mo) :
+  // la mémoire du téléphone se remplissait et plus rien ne s'affichait tout de suite.
+  function cleCache() { return "cache_commun" + (String(C.page).indexOf("mc/") === 0 ? "_mc" : ""); }
+  function cleDocs() { return "docs_commun" + (String(C.page).indexOf("mc/") === 0 ? "_mc" : ""); }
+  function menageCache() { try { Object.keys(localStorage).forEach(function (k) { if (/^qgk_(cache|docs)_/.test(k) && !/^qgk_(cache|docs)_commun/.test(k)) localStorage.removeItem(k); }); } catch (e) {} }
   function jour() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function q(s) { return encodeURIComponent(s || ""); }
   function memePage(u) {
@@ -37,43 +45,55 @@
       .then(function (r) { if (!r.ok) throw new Error(r.erreur); return r; });
   }
   function fileAttente() { return lsGet("file_" + C.cle) || []; }
-  function envoyer(op) { var f = fileAttente(); f.push(op); lsSet("file_" + C.cle, f); vider(); }
-  var enCours = false, premier = false, muet = false;
+  function envoyer(op, silence) { GEN++; if (silence) op.silence = true; // pas de message « Enregistré »
+    if (op.action === "etat") { ETAT.etat = ETAT.etat || {}; ETAT.etat[op.k] = op.v; lsSet(cleCache(), ETAT); } // gardé tout de suite sur l'appareil
+    var f = fileAttente(); f.push(op); lsSet("file_" + C.cle, f); vider(); }
+  var enCours = false, premier = false, muet = false, GEN = 0, LU = 0, RELIRE = false; // GEN : n° de la dernière écriture ; LU : heure de la dernière lecture
   function vider() {
-    if (enCours) return; var f = fileAttente(); if (!f.length) { charger(); return; }
+    if (enCours) return; var f = fileAttente(); if (!f.length) { if (RELIRE || Date.now() - LU > 30000) charger(); else indic("à jour"); return; } // 22/12 : pas de relecture complète après chaque case cochée
     enCours = true; indic("…");
     appel(f[0]).then(function (r) {
       var g = fileAttente(); g.shift(); lsSet("file_" + C.cle, g);
-      if (r.tache) { majLocale(r.tache); }
+      if (f[0].action !== "etat" && !(f[0].tache && f[0].tache.id)) RELIRE = true; // création : on relit pour avoir la vraie ligne
+      if (r.tache && !g.some(function (o) { return o.tache && o.tache.id === r.tache.id; })) { majLocale(r.tache); rendre(); } // une modification plus récente attend encore : la réponse est déjà dépassée
       if (r.affaire) { var ia = (ETAT.affaires || []).findIndex(function (x) { return x.id === r.affaire.id; }); if (ia >= 0) ETAT.affaires[ia] = r.affaire; else (ETAT.affaires = ETAT.affaires || []).push(r.affaire); }
-      if (!g.length && !muet) toast("Enregistré ✓");
+      if (!g.length && !muet && !f[0].silence) toast("Enregistré ✓");
       muet = false;
       enCours = false; vider();
     }).catch(function () { enCours = false; indic("hors ligne", true); toast("Pas de réseau : gardé ici, envoyé dès le retour du réseau", true); });
   }
   function charger() {
     if (fileAttente().length) return vider();
+    var g = GEN;
     appel({ action: "lire" }).then(function (r) {
-      ETAT = { taches: r.taches, etat: r.etat, agenda: r.agenda || [], affaires: r.affaires || [] }; lsSet("cache_" + C.cle, ETAT); indic("à jour");
+      if (g !== GEN) { vider(); return; } // 22/12 : quelque chose a été coché pendant la lecture → réponse périmée, on relit
+      LU = Date.now(); RELIRE = false;
+      ETAT = { taches: r.taches, etat: r.etat, agenda: r.agenda || [], affaires: r.affaires || [] }; menageCache(); lsSet(cleCache(), ETAT); indic("à jour");
       if (!premier) { premier = true; visee = null; } rendre();
     }).catch(function () { indic("hors ligne", true); });
   }
   var DOCS = null, docsEnCours = false;
   function chargerDocs() {
     if (docsEnCours) return; docsEnCours = true;
-    appel({ action: "docs" }).then(function (r) { DOCS = r.docs; lsSet("docs_" + C.cle, DOCS); docsEnCours = false; rendre(); })
+    appel({ action: "docs" }).then(function (r) { DOCS = r.docs; lsSet(cleDocs(), DOCS); docsEnCours = false; rendre(); })
       .catch(function () { docsEnCours = false; });
   }
   function majLocale(t) {
     var i = ETAT.taches.findIndex(function (x) { return x.id === t.id; });
     if (i >= 0) ETAT.taches[i] = t; else ETAT.taches.push(t);
-    lsSet("cache_" + C.cle, ETAT);
+    lsSet(cleCache(), ETAT);
   }
-  function changerTache(t, champs) {
+  // 22/12 : les vieilles tâches finies arrivent sans leur fiche (allege) ; on la demande seulement si on l'ouvre
+  function completer(t, fait) {
+    if (!t.allege) return fait(t);
+    appel({ action: "fiche", id: t.id }).then(function (r) { delete t.allege; for (var k in r.tache) t[k] = r.tache[k]; majLocale(t); fait(t); })
+      .catch(function () { toast("Fiche pas chargée : réessaie avec du réseau", true); });
+  }
+  function changerTache(t, champs, silence) {
     for (var k in champs) t[k] = champs[k];
     majLocale(t); rendre();
     var o = { id: t.id }; for (var k2 in champs) o[k2] = champs[k2];
-    envoyer({ action: "tache", tache: o, par: "page " + C.page });
+    envoyer({ action: "tache", tache: o, par: "page " + C.page }, silence);
   }
   var tmToast;
   function toast(txt, alerte, action) {
@@ -174,6 +194,10 @@
       + '<span class="qk-tt"><b>' + esc(t.titre) + "</b>" + (meta.length || surQG ? "<small>" + (surQG ? esc(p.nom) + (meta.length ? " · " : "") : "") + meta.join(" · ") + "</small>" : "") + "</span></summary>";
     d.innerHTML = s + '<div class="qk-corps">' + corpsFiche(t, surQG) + "</div>";
     brancherFiche(d, t);
+    if (t.allege) d.addEventListener("toggle", function charge() {
+      if (!d.open) return; d.removeEventListener("toggle", charge);
+      completer(t, function () { $(".qk-corps", d).innerHTML = corpsFiche(t, surQG); brancherFiche(d, t); });
+    });
     return d;
   }
   // ---------- liens automatiques : chaque tâche reçoit les boutons des fichiers/sites dont elle parle ----------
@@ -660,7 +684,7 @@
     if (t.note) l.push("Ma note : " + t.note);
     return l.join("\n");
   }
-  function geler(t, oui) { var f = {}; for (var k in (t.fiche || {})) f[k] = t.fiche[k]; if (oui) f.congele = true; else delete f.congele; changerTache(t, { fiche: f }); }
+  function geler(t, oui) { if (t.allege) return completer(t, function () { geler(t, oui); }); var f = {}; for (var k in (t.fiche || {})) f[k] = t.fiche[k]; if (oui) f.congele = true; else delete f.congele; changerTache(t, { fiche: f }); }
   function appliquer(t, s) {
     if (s === "congele") { var oui = !congele(t); geler(t, oui); toast(oui ? "Au congélateur 🧊 Rien ne se perd." : "Réveillée ✓"); return; }
     if (s === "fait") t.maj = jour();
@@ -683,6 +707,7 @@
       lsSet("passe_" + auj, (lsGet("passe_" + auj) || []).filter(function (x) { return x !== t.id; })); rendre(); } });
   }
   function feuilleFiche(t) {
+    if (t.allege) return completer(t, feuilleFiche);
     var p = C.projets[t.projet] || { nom: t.projet }, box = el("div", "qk-ff");
     box.innerHTML = '<p class="qk-kick"><span>' + (EMO[t.projet] || "•") + "</span>" + esc(p.nom) + "</p><h3>" + esc(t.titre) + "</h3>" + corpsFiche(t, true);
     feuille(box);
@@ -804,7 +829,7 @@
         if (t) { changerTache(t, { statut: x.checked ? "fait" : "a_faire" }); return; }
       }
       var k = cleChamp(x), v = x.type === "checkbox" ? (x.checked ? "1" : "0") : x.value;
-      ETAT.etat[k] = v; lsSet("cache_" + C.cle, ETAT);
+      ETAT.etat[k] = v; lsSet(cleCache(), ETAT);
       clearTimeout(tmChamp[k]); tmChamp[k] = setTimeout(function () { envoyer({ action: "etat", k: k, v: v }); }, x.type === "checkbox" ? 0 : 800);
     }
     main.addEventListener("change", ecoute, true); main.addEventListener("input", function (e) { if (e.target.type !== "checkbox") ecoute(e); }, true);
@@ -848,7 +873,7 @@
     var t = grTache(c);
     if (t && !GR_PERIODE[c.ry]) { changerTache(t, { statut: on ? "fait" : "a_faire" }); return; } // « 1 fois » liée : la tâche fait foi
     var k = "grille/" + c.k + (GR_PERIODE[c.ry] ? "@" + grPeriode(c.ry) : ""), v = on ? "1" : "0";
-    ETAT.etat = ETAT.etat || {}; ETAT.etat[k] = v; lsSet("cache_" + C.cle, ETAT); envoyer({ action: "etat", k: k, v: v }); rendre();
+    ETAT.etat = ETAT.etat || {}; ETAT.etat[k] = v; lsSet(cleCache(), ETAT); envoyer({ action: "etat", k: k, v: v }); rendre();
   }
   function grCases() { var r = []; ((C.grille && C.grille.domaines) || []).forEach(function (d) { d.cases.forEach(function (c) { r.push({ c: c, d: d }); }); }); return r; }
   function grCaseParK(k) { var x = grCases().filter(function (y) { return y.c.k === k; })[0]; return x || null; }
@@ -947,8 +972,9 @@
     nav(MAIN); if (C.vue === "pilote") document.documentElement.classList.add("qk-pv"); cadre();
     ZONE = document.getElementById("qk-zone");
     if (!ZONE) { ZONE = el("div"); ZONE.id = "qk-zone"; ZONE.dataset.qkAuto = "1"; var b = $(".qk-bar", MAIN); b.parentNode.insertBefore(ZONE, b.nextSibling); }
-    window.QK = { cfg: C, etat: function () { return ETAT; }, envoyer: envoyer, changerTache: changerTache, majLocale: majLocale, rendre: function () { rendre(); } };
-    ETAT = lsGet("cache_" + C.cle) || ETAT; DOCS = lsGet("docs_" + C.cle); PRET = true;
+    window.QK = { cfg: C, etat: function () { return ETAT; }, envoyer: envoyer, changerTache: changerTache, majLocale: majLocale, rendre: function () { rendre(); },
+      ouvrirFiche: feuilleFiche, liens: function (t) { return liste((t.fiche || {}).liens).concat(liensAuto(t)); } };
+    ETAT = lsGet(cleCache()) || lsGet("cache_" + C.cle) || ETAT; DOCS = lsGet(cleDocs()) || lsGet("docs_" + C.cle); PRET = true;
     if (!MAIN.__qk) { MAIN.__qk = 1; suivreChamps(MAIN); }
     visee = null; rendre(); vider(); chargerDocs();
     if (UNEFOIS) return; UNEFOIS = true;
