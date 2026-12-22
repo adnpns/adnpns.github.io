@@ -53,9 +53,8 @@ window.voitureMoi=function(G){G=G||window.GARAGE||{};const c=G.c||"#E5432B",a=G.
  if(a.includes("a"))s+=`<circle cx="6" cy="12" r="3.4" fill="#fff"/><text x="6" y="14" font-size="5.4" text-anchor="middle" fill="#E5432B" font-family="Rubik Mono One,monospace">A</text>`;
  return s};
 // ---- scènes
-// même impression que les photos : bleu pour la route, points rouges pour les toits, écru pour le papier
-const SOL="#F1EBE1",ROUTE="url(#tr)",TR="#F1EBE1";
-const ENCRES=`<defs><pattern id="tr" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#1B42A8"/><circle cx="2.5" cy="2.5" r=".75" fill="#F1EBE1"/></pattern><pattern id="to" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="2.5" cy="2.5" r="1.15" fill="#E5432B"/></pattern><pattern id="ph" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="2.1" fill="#F1EBE1"/></pattern><pattern id="tb" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.7" fill="#1B42A8"/></pattern></defs>`;
+// même langue que les chiffres-routes : chaussée en aplat, ligne écru, papier nu
+const SOL="#1B42A8",ROUTE="#1B1715",TR="#F1EBE1";
 function veh(t,x,y,ang){
  const g=(inner)=>`<g transform="translate(${x},${y}) rotate(${ang||0}) scale(${t==="voiture"||t==="moi"?1.32:t==="pieton"||t==="velo"?1.25:1})">${inner}</g>`;
  switch(t){
@@ -64,15 +63,15 @@ function veh(t,x,y,ang){
  case "bus":return g(`<rect x="-13" y="-36" width="26" height="72" rx="3" fill="#2F8F4E"/><rect x="-10" y="-32" width="20" height="8" fill="#d8f0de"/>`);
  case "camion":return g(`<rect x="-14" y="-40" width="28" height="80" fill="#F1EBE1"/><rect x="-12" y="-40" width="24" height="16" fill="#0D1326"/>`);
  case "pompiers":return g(`<rect x="-13" y="-30" width="26" height="60" rx="3" fill="${R}"/><rect x="-10" y="-26" width="20" height="6" fill="#4d8cff" class="blink"/>`);
- case "velo":return g(`<line x1="0" y1="-20" x2="0" y2="20" stroke="${N}" stroke-width="5"/><line x1="-9" y1="-12" x2="9" y2="-12" stroke="${N}" stroke-width="3"/><circle cx="0" cy="0" r="8" fill="#F1EBE1"/>`);
- case "pieton":return g(`<ellipse cx="0" cy="0" rx="12" ry="7" fill="#1B42A8"/><circle cx="0" cy="0" r="5" fill="${N}"/>`);
+ case "velo":return g(`<line x1="0" y1="-20" x2="0" y2="20" stroke="#F1EBE1" stroke-width="5"/><line x1="-9" y1="-12" x2="9" y2="-12" stroke="#F1EBE1" stroke-width="3"/><circle cx="0" cy="0" r="8" fill="#E5432B" stroke="#F1EBE1" stroke-width="2.5"/>`);
+ case "pieton":return g(`<ellipse cx="0" cy="0" rx="12" ry="7" fill="#F1EBE1"/><circle cx="0" cy="0" r="5" fill="${N}"/>`);
  case "train":return g(`<rect x="-130" y="-13" width="120" height="26" fill="${N}"/><rect x="-10" y="-13" width="20" height="26" rx="6" fill="#E5432B"/>`);
  }return ""}
 function feuG(f,x,y){const c={rouge:[R,0],orange:["#F29B1D",1],vert:["#2F8F4E",2],"orange-cli":["#F29B1D",1]}[f];if(!c)return"";
  const pts=[0,1,2].map(i=>`<circle cx="${x}" cy="${y-16+i*16}" r="6" fill="${i===c[1]?c[0]:"#3b3733"}" ${i===c[1]&&f==="orange-cli"?'class="blink"':""}/>`).join("");
  return `<rect x="${x-10}" y="${y-26}" width="20" height="52" fill="${N}"/>${pts}`}
 window.sceneSVG=function(sc){
- const r=sc.route;let s=ENCRES+`<rect width="300" height="300" fill="${SOL}"/><rect width="300" height="300" fill="url(#to)"/>`;let me=[160,250];
+ const r=sc.route;let s=`<rect width="300" height="300" fill="${SOL}"/>`;let me=[160,250];
  const pos={};
  if(r==="carrefour"){
   s+=`<rect x="110" y="0" width="80" height="300" fill="${ROUTE}"/><rect x="0" y="110" width="300" height="80" fill="${ROUTE}"/>`;
@@ -81,7 +80,7 @@ window.sceneSVG=function(sc){
   else if(sc.panneau==="AB3a")s+=`<line x1="150" y1="196" x2="190" y2="196" stroke="${TR}" stroke-width="4" stroke-dasharray="6 5"/>`;
   me=[170,250];Object.assign(pos,{droite:[254,130,-90],gauche:[46,170,90],face:[130,48,180],devant:[170,150,0]});
  }else if(r==="rondpoint"){
-  s+=`<rect x="110" y="150" width="80" height="150" fill="${ROUTE}"/><circle cx="150" cy="110" r="96" fill="${ROUTE}"/><circle cx="150" cy="110" r="52" fill="#F1EBE1"/><circle cx="150" cy="110" r="44" fill="url(#tb)"/>`;
+  s+=`<rect x="110" y="150" width="80" height="150" fill="${ROUTE}"/><circle cx="150" cy="110" r="96" fill="${ROUTE}"/><circle cx="150" cy="110" r="52" fill="#F1EBE1"/><circle cx="150" cy="110" r="46" fill="${SOL}"/>`;
   s+=`<line x1="150" y1="210" x2="190" y2="210" stroke="${TR}" stroke-width="4" stroke-dasharray="6 5"/>`;
   me=[170,255];Object.assign(pos,{anneau:[96,170,135],devant:[170,150,0]});
  }else if(r==="autoroute"){
@@ -95,17 +94,20 @@ window.sceneSVG=function(sc){
   me=[175,240];Object.assign(pos,{devant:[175,110,0],derriere:[175,292,0],face:[125,50,180],bord:[220,132,0],trottoir:[220,132,0]});
   if(r==="passage-niveau")pos.gauche=[150,113,90];
  }
- if(sc.nuit){s+=`<rect width="300" height="300" fill="#1B42A8" style="mix-blend-mode:multiply" opacity=".88"/><polygon points="${me[0]-8},${me[1]-20} ${me[0]-30},${me[1]-120} ${me[0]+30},${me[1]-120} ${me[0]+8},${me[1]-20}" fill="url(#ph)"/>`;s+=`<polygon points="117,72 109,132 141,132 133,72" fill="url(#ph)"/>`}
- if(sc.panneau){const p=parId(sc.panneau);s+=`<g transform="translate(${r==="rondpoint"?200:r==="carrefour"?196:206},${r==="rondpoint"?216:r==="carrefour"?198:180}) scale(${r==="rondpoint"?.58:.62})">${panneauG(p)}</g>`}
+ if(sc.nuit){s+=`<rect width="300" height="300" fill="#0D1326" opacity=".72"/><polygon points="${me[0]-8},${me[1]-20} ${me[0]-30},${me[1]-120} ${me[0]+30},${me[1]-120} ${me[0]+8},${me[1]-20}" fill="#F1EBE1" opacity=".9"/>`;s+=`<polygon points="117,72 109,132 141,132 133,72" fill="#F1EBE1" opacity=".9"/>`}
+ if(sc.panneau){const p=parId(sc.panneau);s+=`<g transform="translate(${r==="rondpoint"?204:r==="carrefour"?196:206},${r==="rondpoint"?212:r==="carrefour"?198:180}) scale(${r==="rondpoint"?.7:.78})">${panneauG(p)}</g>`}
  if(sc.feu)s+=feuG(sc.feu,r==="carrefour"?212:222,r==="carrefour"?214:170);
  (sc.autres||[]).forEach(a=>{let p=pos[a.p]||pos.devant||[150,80,0];
   if(a.t==="bus"&&a.p==="bord")p=[220,150,0];
   if(a.t==="velo"&&a.p==="devant")p=[188,140,0];
   if(a.t==="pieton")p=pos.bord||[220,132,0];
   if(a.t==="train")p=[150,113,0];
-  s+=veh(a.t,p[0],p[1],p[2])});
+  s+=veh(a.t,p[0],p[1],p[2]);
+  if(a.t==="voiture"&&(a.p==="droite"||a.p==="gauche"))s+=`<path d="M0 -30V-48M-6 -42L0 -49L6 -42" transform="translate(${p[0]},${p[1]}) rotate(${p[2]})" fill="none" stroke="#F1EBE1" stroke-width="3.2"/>`});
  s+=veh("moi",me[0],me[1],0);
  s+=`<g transform="translate(${me[0]-22},${me[1]+4})"><rect x="-32" y="-11" width="32" height="20" fill="#F1EBE1"/><text x="-16" y="4.5" text-anchor="middle" font-family="Source Serif 4,serif" font-weight="700" font-size="15" fill="#1B1714">toi</text></g>`;
  if(sc.pluie){let l="";for(let i=0;i<70;i++){const x=(i*53)%300,y=(i*97)%300;l+=`<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+14}"/>`}s+=`<g stroke="#a9c3ff" stroke-width="1.5" opacity=".7">${l}</g>`}
+ // deuxième encre : la chaussée imprimée une fois en rouge, légèrement décalée
+ const ch=(s.match(/<(rect|circle)[^>]*fill="#1B1715"[^>]*>/g)||[]).join("").replace(/#1B1715/g,"#E5432B"),fin=s.indexOf(">")+1;s=s.slice(0,fin)+`<g transform="translate(6,5)">${ch}</g>`+s.slice(fin);
  return `<svg class="scene" viewBox="0 0 300 300" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Situation vue de dessus">${s}</svg>`};
 })();

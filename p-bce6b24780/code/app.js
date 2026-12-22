@@ -41,9 +41,10 @@ function pret(){const ids=D.quiz.map(q=>q.id).concat(D.situations.map(q=>q.id));
  const m=ids.filter(id=>(S.boites[id]||{}).b>=3).length/ids.length;
  const ex=S.examens.slice(-3);if(!ex.length)return Math.round(m*100);
  const moy=ex.reduce((a,e)=>a+e,0)/ex.length/40;return Math.round((m*.6+moy*.4)*100)}
-// Photo d'Adrien imprimée en deux encres (img/imprimer.py), le chiffre peint par-dessus comme un marquage au sol.
-const heros=(img,v,p,sol)=>{const d=Math.round((1-Math.max(0,Math.min(1,p||0)))*9);
- return `<div class="heros ${sol?"sol":""}" style="background-image:url(img/${img}.png)">${v===""?"":`<span class="peint n${String(v).length}" style="--d:${d}px">${esc(v)}</span>`}</div>`};
+// le grand chiffre dessiné comme une route ; fond : rouge, bleu ou papier
+const FONDS={rouge:{encre:"#1B1714",ombre:"#1B42A8",garage:{c:"#F1EBE1"}},bleu:{encre:"#F1EBE1",ombre:"#E5432B",ligne:"#1B42A8"},papier:{}};
+const heros=(fond,v,p,o)=>{o=o||{};return `<div class="heros f-${fond} d${String(v).length} ${o.cls||""}">${o.avant?`<span class="hx">${o.avant}</span>`:""}${routeSVG(v,Object.assign({p:Math.max(0,Math.min(1,p||0)),rate:o.rate,min:o.rate?230:0},FONDS[fond]))}${o.suite?`<span class="hx${o.suite.length>3?" long":""}">${esc(o.suite)}</span>`:""}</div>`};
+const tuile=(go,nom,etat,v,sur,fond)=>`<button class="tuile f-${fond}" data-go="${go}"><span><b>${nom}</b><i>${esc(etat)}</i></span><span class="frac">${routeSVG(v,Object.assign({p:.5},FONDS[fond]))}<em>/${sur}</em></span></button>`;
 const titre=(h,l)=>`<div class="titre"><h1>${h}</h1><p>${l}</p></div>`;
 const joursExam=()=>Math.ceil((new Date(S.dateExam+"T09:00:00")-new Date())/864e5);
 
@@ -92,7 +93,7 @@ const bossFait=()=>S.boss[lundi()]!=null;
 // ---- outils d'écran
 function ecran(html,cls){app.className=cls||"";
  // typographie française : jamais de « ? », « : » ou guillemet seul à la ligne
- app.innerHTML=html.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|min|m|km|XP|%|sur)\b/g,"$1\u00a0$2").replace(/« /g,"«\u00a0");window.scrollTo(0,0);
+ app.innerHTML=html.replace(/ ([?!:;»])/g,"\u00a0$1").replace(/(\d) (h|min|m|km|XP|%|sur)\b/g,"$1\u00a0$2").replace(/« /g,"«\u00a0");window.scrollTo(0,0);poserVoitures(app,(app.querySelector("h1")||{}).textContent+[...app.querySelectorAll(".nb")].map(n=>n.dataset.p).join());
  const af=app.querySelector(".affiche");if(af)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{af.classList.add("anim");setTimeout(()=>af.classList.remove("anim"),1000)})}
 function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 const haut=(d,h)=>`${h?`<h1 class="cache">${h}</h1>`:""}<div class="haut"><button class="retour" data-go="accueil">← Accueil</button><span>${d||""}</span></div>`;
@@ -131,16 +132,15 @@ function accueil(){charger();if(COACH)return coachAccueil();
  const lock=n.i<2;
  const nd=P.etapes.filter(e=>S.demarches[e.id]).length;
  ecran(`<div class="haut"><span>Code de la route</span><span>${j>0?"J-"+j:"Jour J"}</span></div>
- ${heros("avenue",p+"%",p/100,true)}
+ ${heros("rouge",p,p/100,{suite:"%"})}
  ${titre(p>=100?"prêt. Vas-y.":"prêt pour le code",phrase)}
  <button class="gros" data-go="${S.jour.n===0?"theme":S.jour.n===1?"situations":"flash"}">${S.jour.n>=3?"Encore une":"Séance "+(S.jour.n+1)} · 5 min</button>
  ${defiH}${bandeaux()}
  ${carteJour()}
  <h2>S'entraîner</h2>
  <div class="menu">${ligneMenu("flash","Série flash","5 questions")}${ligneMenu("panneaux","Panneaux","10 à glisser")}${ligneMenu("chrono","Chrono",S.records.chrono?"record "+S.records.chrono:"60 secondes")}${ligneMenu("situations","Tu fais quoi ?","5 situations")}${ligneMenu(lock?"verrou":"examen","Examen blanc",lock?"encore "+(D.niveaux[2][0]-S.xp)+" XP":"40 questions")}${ligneMenu("boss","Boss du dimanche",new Date().getDay()===0?(bossFait()?"déjà affronté":"aujourd'hui"):(x=>x===1?"demain":"dans "+x+" jours")(7-new Date().getDay()))}</div>
- ${S.examens.length?`<button class="dernier" data-go="examen"><b>${S.examens[S.examens.length-1]}/40</b><span>${S.examens[S.examens.length-1]>=35?"Ton dernier examen blanc. Tu l'as.":"Ton dernier examen blanc. Il en faut 35."}</span></button>`:""}
  <h2>Le permis</h2>
- <div class="menu">${ligneMenu("permis","Démarches",nd+" sur "+P.etapes.length)}${ligneMenu("conduite","Conduite",S.heures+" h sur "+P.heuresEVS)}${ligneMenu("jourj","Jour J",Object.values(S.jj).filter(x=>x).length+" cartes sur 100")}</div>
+ <div class="tuiles">${tuile("permis","Démarches","étapes faites",nd,P.etapes.length,"bleu")}${tuile("conduite","Conduite","heures de leçon",S.heures,P.heuresEVS,"papier")}${tuile("jourj","Jour J","cartes sues",Object.values(S.jj).filter(x=>x).length,100,"rouge")}</div>
  <h2>Le reste</h2>
  <div class="menu">${ligneMenu("duo","Duo avec Pauline",E?pts("adrien")+" – "+pts("pauline"):"")}${ligneMenu("garage","Mon garage",n.nom)}${ligneMenu("revisions","Mes erreurs","")}${ligneMenu("reglages","Réglages","")}</div>`)}
 const ligneMenu=(go,nom,etat)=>`<button data-go="${go}"><b>${nom}</b><span>${esc(etat)}</span></button>`;
@@ -148,7 +148,7 @@ const ligneMenu=(go,nom,etat)=>`<button data-go="${go}"><b>${nom}</b><span>${esc
 // ---- accueil de Pauline (coach + adversaire)
 function coachAccueil(){const a=(E&&E.joueurs&&E.joueurs.adrien)||{},serie=a.serie||0,dem=(a.demarches||[]).length;
  ecran(`<h1 class="cache">Code · coach</h1><div class="haut"><span>Coach · Pauline</span><span>Examen d'Adrien J-${Math.max(0,joursExam())}</span></div>
- ${heros("avenue",(a.pret||0)+"%",(a.pret||0)/100,true)}
+ ${heros("bleu",a.pret||0,(a.pret||0)/100,{suite:"%"})}
  ${titre("Adrien","Prêt à "+(a.pret||0)+" % pour le code. Série : "+serie+" jour"+(serie>1?"s":"")+".")}
  <p class="phrase">${a.jourN===auj()?`Aujourd'hui : ${Math.min(a.jour||0,3)}/3 séances.`:"Pas encore joué aujourd'hui. Un petit défi ?"}${a.dernierExamen!=null?` Dernier examen blanc : ${a.dernierExamen}/40.`:""}</p>
  ${bandeaux()}
@@ -266,11 +266,11 @@ function terminer(r){enJeu=false;vue="fin";const avant=niveau().i,a=auj();
  const nomJeu=NOMS[r.mode]||r.mode,g1=r.score,g2=r.total||S.records.chrono||r.score;
  const peutDefier=r.ids&&!ctx.type&&r.total;
  ecran(`<div class="haut"><span>${esc(nomJeu)}</span><span>Jour ${S.serie.cur}</span></div>
-  <div class="score-h">${heros(ratio>=.6?"soir":"scooter",g1+(r.total?"/"+r.total:""),g2?g1/g2:0)}</div><p class="cache">${g1} ${r.total?"bonnes réponses sur "+r.total:"points, record "+g2}</p>
+  <div class="score-h">${heros(ratio>=.6?"bleu":"papier",g1,g2?g1/g2:0,{suite:r.total?"/"+r.total:"",rate:ratio<.6})}</div><p class="cache">${g1} ${r.total?"bonnes réponses sur "+r.total:"points, record "+g2}</p>
   ${msgCtx?`<p class="fin-txt fort">${esc(msgCtx)}</p>`:""}<p class="fin-txt">${esc(msg)}</p>
   ${monte?`<p class="fin-txt niv">Nouveau niveau : ${esc(n.nom)}.${P.couleurs.some(c=>c[0]===n.i)||P.accessoires.some(x=>x[1]===n.i)?" Nouveauté dans ton garage.":""}</p>`:""}
   <div class="stats"><div><b>+${gain}</b><span>XP</span></div><div><b>${S.serie.cur}</b><span>jours d'affilée</span></div><div><b>${COACH?pts("pauline"):pret()+"%"}</b><span>${COACH?"points semaine":"prêt"}</span></div></div>
-  <div class="actions">${peutDefier?`<button class="btn rouge" id="defiduo">Défier ${LUI}</button>`:""}<button class="btn" id="rejouer">Rejouer</button></div><div class="liens-fin"><button id="partage">Envoyer mon score</button><button data-go="accueil">Accueil</button></div>
+  <div class="actions"><button class="gros" id="rejouer">Rejouer</button>${peutDefier?`<button class="btn" id="defiduo">Défier ${LUI}</button>`:""}</div><div class="liens-fin"><button id="partage">Envoyer mon score</button><button data-go="accueil">Accueil</button></div>
   ${r.erreurs.length?`<div class="erreurs"><h2>Retiens ça</h2>${r.erreurs.map(e=>`<div class="err"><div class="qq">${esc(e.q)}</div><div class="rr">${esc(e.r)}</div><div class="expl">${esc(e.x)}</div></div>`).join("")}</div>`:""}`);
  $("#rejouer").onclick=()=>aller(["boss"].includes(r.mode)?"accueil":r.mode);
  if(peutDefier)$("#defiduo").onclick=e=>{duo("defi_creer",{id:uid(),mode:r.mode,ids:r.ids,cible:Math.max(1,r.score),total:r.total,mot:""});e.target.disabled=true;e.target.textContent="Défi envoyé à "+LUI};
@@ -311,8 +311,8 @@ function choixMode(type){vue="choix";
 function permis(){vue="permis";const faites=P.etapes.filter(e=>S.demarches[e.id]).length;
  const src=k=>`<a class="src" href="${P.SRC[k]}" target="_blank" rel="noopener">Source : ${P.SRC[k].includes("service-public")?"service-public.gouv.fr":P.SRC[k].includes("securite-routiere")?"securite-routiere.gouv.fr":"guide officiel DSCR"}</a>`;
  ecran(`${haut()}
- ${heros("velo",faites+"/"+P.etapes.length,faites/P.etapes.length)}<h1 class="cache">Démarches : ${faites} sur ${P.etapes.length}</h1>
  ${(x=>x?`<button class="suivante" data-act="etape:${x.id}"><span>${jourN(x.quand)<jourN(auj())?"En retard, à faire maintenant":"À faire avant le "+dateFr(x.quand)}</span><b>${esc(x.titre)}</b></button>`:"")(prochaineEtape())}
+ ${heros("bleu",faites,faites/P.etapes.length,{suite:"/"+P.etapes.length,cls:"bas"})}<h1 class="cache">Démarches : ${faites} sur ${P.etapes.length}</h1>
  
  <ol class="etapes">${P.etapes.map((e,k)=>{const f=!!S.demarches[e.id],o=S.ouvert===e.id;return `<li class="etape ${f?"fait":""} ${o?"ouvert":""}" id="e-${e.id}">
   <div class="et-tete"><button class="coche" data-act="coche:${e.id}" aria-pressed="${f}" aria-label="${f?"Décocher":"Cocher"} : ${esc(e.titre)}"><i aria-hidden="true"></i></button>
@@ -345,7 +345,7 @@ function conduite(){vue="conduite";const tot=P.comp.reduce((a,b)=>a+b.l.reduce((
  const reste=[];P.comp.forEach(b=>b.l.forEach(c=>{if(!S.comp[c[0]]&&c[0][0]!=="b")reste.push(c[1])}));
  const carte=JJ[Math.floor(Math.random()*JJ.length)],th=Object.entries(S.erreursTh).filter(e=>D.themes[e[0]]).sort((a,b)=>b[1]-a[1])[0];
  ecran(`${haut()}
- ${heros("auto",S.heures+"/"+P.heuresEVS+"h",S.heures/P.heuresEVS)}${titre("Conduite",S.heures+" h de leçon sur "+P.heuresEVS)}
+ ${heros("papier",S.heures,S.heures/P.heuresEVS,{suite:"/"+P.heuresEVS})}${titre("Conduite",S.heures+" h de leçon sur "+P.heuresEVS)}
  <div class="compteur"><button class="btn" data-act="h:-1" aria-label="Enlever une heure">−1 h</button><button class="btn plein" data-act="h:1" aria-label="Ajouter une heure de leçon">+1 h de leçon</button></div>
  <details class="regle"><summary>Mon forfait et la loi</summary><p class="aide">Ton forfait En Voiture Simone compte 18 h, valables jusqu'au 07/07/2027. La loi demande 20 h minimum avant l'examen : vois avec eux pour les 2 h qui manquent.</p></details>
  <h2>Avant ta leçon</h2><ol class="avant">
@@ -366,7 +366,7 @@ function jourJ(num){vue="jourj";let n=num?+num:null;
  if(!n){const pas=JJ.map((_,k)=>k+1).filter(k=>!S.jj[k]);n=pas.length?hasard(pas):1+Math.floor(Math.random()*100)}
  const c=JJ[n-1],su=Object.values(S.jj).filter(x=>x).length;let etape=0;
  ecran(`${haut("Examen pratique")}
- ${heros("feu","n°"+String(n).padStart(2,"0"),su/100)}${titre("Jour J","Carte au hasard. Tu en sais "+su+" sur 100.")}<div class="jj"><span class="m petit">${c[0]==="int"?"Vérification intérieure":"Vérification extérieure"}</span>
+ ${heros("rouge",su,su/100,{suite:"/100"})}${titre("Jour J",su+(su>1?" cartes sues":" carte sue")+" sur 100. Voici la n° "+n+".")}<div class="jj"><span class="m petit">${c[0]==="int"?"Vérification intérieure":"Vérification extérieure"}</span>
  <div class="jj-q">${esc(c[1])}</div><div class="jj-r" id="r1" hidden>${fmtR(c[2]||"Montre-le ou fais-le sans hésiter.")}</div>
  <div id="q2" hidden><span class="m petit">Sécurité routière</span><div class="jj-q">${esc(c[3])}</div><div class="jj-r" id="r2" hidden>${fmtR(c[4])}</div></div>
  <div id="q3" hidden><span class="m petit">Premiers secours</span><div class="jj-q">${esc(c[5])}</div><div class="jj-r" id="r3" hidden>${fmtR(c[6])}</div></div></div>
@@ -378,8 +378,11 @@ function jourJ(num){vue="jourj";let n=num?+num:null;
  app.querySelectorAll("#jjf button").forEach(x=>x.onclick=()=>{S.jj[n]=x.dataset.v==="1"?1:0;if(x.dataset.v==="1")S.xp+=5;sauver();jourJ()})}
 
 // score du duo : l'écart de points ; plus c'est serré, plus les encres se rejoignent
+function duoSVG(m,l){const t=m+l||1,A=nombreRoute(m,{encre:"#E5432B",ombre:"",p:m/t,garage:{c:"#1B1714"}}),B=nombreRoute(l,{encre:"#1B42A8",ombre:"",p:l/t,garage:{c:"#F1EBE1"}});
+ const seul=String(m).length+String(l).length===2,x=seul?A.w*.62:Math.max(0,A.w-B.w)+40,y=seul?46:150,W=Math.max(A.w,x+B.w),H=y+B.h;
+ return `<svg class="nroute" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" aria-hidden="true">${A.g}<g transform="translate(${x.toFixed(0)},${y})">${B.g}</g></svg>`}
 function afficheDuo(){const m=pts(QUI),l=pts(AUTRE);
- return `<div class="face" aria-hidden="true"><b class="k${String(m).length}">${m}</b><b class="k${String(l).length}">${l}</b></div><div class="face-l"><span>Toi<i class="cache"> ${m}</i></span><span>${esc(LUI)}<i class="cache"> ${l}</i></span></div><div class="titre"><h1>Duo</h1><p>${m===l?(m?"Égalité cette semaine.":"Rien de joué cette semaine. Prends de l'avance."):m>l?"Tu mènes cette semaine.":esc(LUI)+" mène cette semaine."}</p></div>`}
+ return `<div class="face" aria-hidden="true">${duoSVG(m,l)}</div><div class="face-l"><span>Toi<i class="cache"> ${m}</i></span><span>${esc(LUI)}<i class="cache"> ${l}</i></span></div><div class="titre"><h1>Duo</h1><p>${m===l?(m?"Égalité cette semaine.":"Rien de joué cette semaine. Prends de l'avance."):m>l?"Tu mènes cette semaine.":esc(LUI)+" mène cette semaine."}</p></div>`}
 // ---- duo : classement, gages, paris, fil
 function duoEcran(){vue="duo";chargerDuo();const e=E||{fil:[],paris:[],historique:[],gages:{}};
  ecran(`${haut("Semaine du "+dateFr(lundi()))}
