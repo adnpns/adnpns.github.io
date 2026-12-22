@@ -108,7 +108,75 @@
   var EMO = { argent: "💶", boutique: "🧥", mc: "🐾", stylisme: "✂️", emploi: "💼", sport: "🏃", po: "💛", idees: "💡", reels: "🎬", outils: "🧰", creuser: "⏱️", docs: "📄" };
   var JOURS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"], MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
   function dateLongue() { var n = new Date(); return JOURS[n.getDay()] + " " + n.getDate() + " " + MOIS[n.getMonth()]; }
+  // 22/12 : style « Mosaïque » de l'accueil sur toutes les pages du QG (kit.css, classe qk-mo). Mêmes couleurs et images que la table TU de pages/pilote.html.
+  var TUI = { argent: ["#f2b705", "#d18c00", "#1d1500"], boutique: ["#b9532c", "#77300f"], stylisme: ["#0b7894", "#06435a"], emploi: ["#8a3fd1", "#4f1c8a"], sport: ["#1a7534", "#0c5222"],
+    po: ["#b83a72", "#6d1743"], reels: ["#3d44b8", "#20266f"], idees: ["#5d5a7a", "#35334c"], outils: ["#0a63d1", "#0036a8"], creuser: ["#4a4a51", "#2c2c31"] };
+  var MO = false, BAS = '<a href="@"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>Jour</a><a href="@#sujets" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>Sujets</a><a href="@#note" class="fab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>Dicter</a><a href="@#argent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 6.5a6.5 6.5 0 1 0 0 11M4 10.5h9M4 13.5h8"/></svg>Argent</a><a href="@#notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>Notes</a>';
+  // l'image montre le sujet de la tâche : mêmes règles que l'accueil (copie de REGLES/visuel de pages/pilote.html, à changer aux deux endroits)
+  function hash(s) { for (var h = 0, i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+  var REGLES=[
+  ["offre.webp",/pi[èe]ce juste|personn?al? shop|personnel shop|stylisme perso/i],
+  ["route.svg",/code de la route|\bpermis\b/i],
+  ["owen.webp",/\bowen\b/i],
+  ["piece.svg",/investissement/i],
+  ["patte.svg",/minerva|balades et|\bchiens?\b|dog|sitters|v[ée]to|cabots sont|[ée]ducateurs/i],
+  ["cuir.webp",/nettoyer les cuirs/i],
+  ["cadenas.svg",/wi-?fi|s[ée]curit[ée]|mots? de passe/i],
+  ["note.svg",/spotify|playlist|musique/i],
+  ["valise.svg",/voyage|s[ée]n[ée]gal|dakar/i],
+  ["appareil.svg",/cam[ée]ra|canon|ixus|\bphotos?\b|shooter|\bbook\b/i],
+  ["clap.svg",/casting|figuration|tournage|\bs[ée]ries?\b|\bfilms?\b|spirale|everwood|vid[ée]o|\breels?\b|montage/i],
+  ["loupe.svg",/\bseo\b|\bbing\b|google|r[ée]f[ée]rencement|recherche|chercher/i],
+  ["plan.svg",/city guide|\blieux\b|adresses/i],
+  ["cle.svg",/\bimmo\b|\bappart|quitter la boutique|am[ée]nagement|\bmaison\b|^local\b/i],
+  ["enveloppe.svg",/\bmails?\b|messages?|relances? clients|whatsapp|\bvocal|[ée]crire|envoyer|r[ée]pondre|prospection/i],
+  ["cadeau.svg",/cadeau|\bno[ëe]l\b|anniv/i],
+  ["verre.svg",/\bbars?\b|resto|soir[ée]e|\bf[êe]te\b/i],
+  ["telephone.svg",/linkedin|insta\b|tiktok|\bposts?\b|stor(y|ies)|r[ée]seaux|contenu|t[ée]l[ée]phone|\bcomm\b|3115/i],
+  ["sante.svg",/mutuelle|sant[ée]|\bpsy\b|\bror\b|p[ée]rin[ée]e|\backaced\b/i],
+  ["calendrier.svg",/cycle|calendrier|planning|grille|programme|30 jours|\bf[êe]tes\b/i],
+  ["cintre.svg",/manteau/i],
+  ["VINTED",/vinted|\bfinds\b/i],
+  ["etiquette.svg",/\bstocks?\b|[ée]tiquette|d[ée]p[ôo]ts?\b|pricing|\bvendue\b|fid[ée]lit|marketing|offre des/i],
+  ["piece.svg",/banque|bancaire|bankin|bourso|paiement|\bargent\b|abonnements|canal\+|tarifs?|business angels/i],
+  ["papier.svg",/imp[ôo]t|urssaf|\bcaf\b|dossier|d[ée]clar|revenus|\bants\b|papier|france travail|candidature|questionnaire|fiches?\b|assistante sociale|check-?list|\bliste\b|classer|valider|v[ée]rifs?|imprim|cartes? de visite|vendre mes services|[ée]tude|portfolio|compte rendu|r[ée]cap/i],
+  ["curseurs.svg",/claude|\bappli|configurer|automat|neuroprofile|\bqg\b|\bux\b/i]],
+  PAR_PROJET={argent:"piece",idees:"ampoule",reels:"lecture",sport:"haltere",outils:"curseurs",po:"coeur",mc:"patte",stylisme:"cintre",boutique:"etiquette",emploi:"papier",creuser:"horloge"},
+  PIECES=["teddy","cuir","bomber","adidas","teddy2","bateau"];
+  function visuel(t){var p=t.projet,x=String(t.titre||""),v=t.fiche&&t.fiche.visuel,i;
+    if(v&&/^[a-z0-9-]+(\.webp)?$/.test(v))return/\./.test(v)?v:v+".svg";
+    if(p==="sport")return"haltere.svg";
+    for(i=0;i<REGLES.length;i++)if(REGLES[i][1].test(x)&&!(p==="po"&&REGLES[i][0]==="papier.svg"))return REGLES[i][0]==="VINTED"?PIECES[hash(t.id)%PIECES.length]+".webp":REGLES[i][0];
+    return(PAR_PROJET[p]||"horloge")+".svg"}
+  function sansEmo(x) { return String(x).replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D✓☰◐▦]|\s)+/u, ""); }
+  function plat(x) { return sansEmo(x).toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, ""); }
+  function navMo(main) {
+    var p = C.projets[C.projet] || {}, sous = C.titre && p.url && !memePage(p.url), b = el("div", "qk-bar"), nom = sansEmo(C.vue === "docs" ? "Mes pages" : C.vue === "auto" ? "Ce qui tourne tout seul" : C.vue === "qg" ? "Liste et brief" : sous ? C.titre : p.nom || C.titre || "");
+    b.innerHTML = '<a class="qk-retour" href="' + (sous ? avecCode(p.url) : C.qg + (C.vue === "docs" ? "#pages" : "#sujets")) + '" aria-label="Retour ' + esc(sous ? "à " + p.nom : "au QG") + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></a><h1 class="qk-ici' + (nom.length > 16 ? " lg" : "") + '">' + esc(nom) + '</h1><span id="qk-sync" class="qk-sync" title="à jour"></span>';
+    main.insertBefore(b, main.firstChild); bande(b);
+    var h = $$("h1", main).filter(function (x) { return !x.classList.contains("qk-ici") && !x.closest(".qk-hero"); })[0]; // le titre de la page est déjà en haut : pas deux fois
+    if (h) { var a1 = plat(h.textContent), a2 = plat(nom); if (a1 && a2 && (a1.indexOf(a2) >= 0 && a1.length < a2.length + 14 || a2.indexOf(a1) >= 0)) h.hidden = true; }
+    var c = TUI[C.projet]; if (c) { var st = document.documentElement.style; st.setProperty("--pa", c[0]); st.setProperty("--pb", c[1]); if (c[2]) st.setProperty("--px", c[2]); }
+  }
+  // pages sans grande tuile : un bandeau à la couleur du sujet, avec son image
+  var BANDES = { "p-bce6b24780/mails": ["enveloppe.svg", "#8a3fd1", "#4f1c8a"], "p-bce6b24780/suivi": ["papier.svg", "#8a3fd1", "#4f1c8a"], "p-bce6b24780/linkedin": ["telephone.svg", "#8a3fd1", "#4f1c8a"], "p-bce6b24780/permis": ["route.svg", "#8a3fd1", "#4f1c8a"], "p-bce6b24780/pauline": ["coeur.svg", "#b52a62", "#741642"], "p-bce6b24780/vinted": ["teddy.webp", "#b9532c", "#77300f"], "/documents": ["papier.svg", "#0a63d1", "#0036a8"], "/immo": ["cle.svg", "#0b7894", "#06435a"], "/auto": ["curseurs.svg", "#0a63d1", "#0036a8"], "/reels": ["lecture.svg", "#b52a62", "#741642"], "/bibliotheque": ["loupe.svg", "#0b7894", "#06435a"], "/etude-partenaire": ["ampoule.svg", "#0a63d1", "#0036a8"] };
+  function bande(b) {
+    var c = Object.keys(BANDES).filter(function (x) { return location.pathname.replace(/\.html$/, "").slice(-x.length) === x; })[0]; if (!c) return;
+    c = BANDES[c]; b.classList.add("qk-bande"); b.style.setProperty("--ba", c[1]); b.style.setProperty("--bb", c[2]);
+    var i = el("img", "qk-img"); i.alt = ""; i.onerror = function () { i.hidden = true; }; i.src = C.kit.replace(/kit\.js.*$/, "accueil/" + c[0]); b.appendChild(i);
+  }
+  // Emploi, Boutique, Argent : l'ancienne page détaillée se replie sous les tâches (tout y est, les liens directs l'ouvrent)
+  function replier(zone) {
+    if (!/^(emploi|boutique|argent)$/.test(C.projet) || document.getElementById("qk-detail") || !$(".qk-premiere", zone)) return;
+    var d = el("details", "qk-plus"), n = zone.nextSibling, s; d.id = "qk-detail"; d.appendChild(el("summary", "", { emploi: "CV, candidatures et réseau", boutique: "Stock, prix et fiches des pièces", argent: "Trésorerie en détail" }[C.projet]));
+    while (n) { s = n.nextSibling; if (!(n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName))) d.appendChild(n); n = s; }
+    zone.parentNode.insertBefore(d, zone.nextSibling);
+  }
+  function titresNets() { // titres sans émoji, comme l'accueil
+    $$("h1,h2,h3,.qk-lab2,.qk-plus>summary", MAIN).forEach(function (h) { var n = h.firstChild; while (n && n.nodeType === 1 && n.firstChild) n = n.firstChild; if (n && n.nodeType === 3) { var v = sansEmo(n.data); if (v !== n.data.replace(/^\s+/, "")) n.data = v; } });
+  }
   function nav(main) {
+    if (MO) return navMo(main);
     var b = el("div", "qk-bar"), p = C.projets[C.projet] || {}, mc = String(C.page).indexOf("mc/") === 0;
     if (C.vue === "qg") b.innerHTML = '<span class="qk-jour">' + dateLongue() + "</span>";
     else if (mc && memePage(C.projets.mc.url)) b.innerHTML = '<span class="qk-ici">🐾 Mauvais Cabots</span>';
@@ -130,8 +198,9 @@
   var MCX = [["https://drive.google.com/drive/folders/1V-KmKQtgJhKKXo36rsDgM6tl0IXU9845", "🐕", "Fiches chiens"],
     ["http://localhost:8830/", "🧠", "Dog Intelligence"], ["minerva-rdv-42bb7ac2.html", "🐶", "Minerva · éducation & RDV"], ["chien-minerva-df2e3e1d.html", "🐾", "Minerva · vue client"], ["chiens-semaine-16e78bf5.html", "🐕", "Chiens · cette semaine"], ["chiens-orga-7d416d65.html", "🐕", "Chiens · organisation"]];
   function cadre() {
-    $$(".qk-side,.qk-tabs").forEach(function (x) { x.remove(); });
+    $$(".qk-side,.qk-tabs,.qk-bas").forEach(function (x) { x.remove(); });
     if (C.vue === "pilote") return;
+    if (MO) { var nb = el("nav", "qk-bas", BAS.replace(/@/g, C.qg)); nb.setAttribute("aria-label", "Navigation"); if (C.projet === "argent") { $("[aria-current]", nb).removeAttribute("aria-current"); $$("a", nb).filter(function (x) { return /Argent/.test(x.textContent); })[0].setAttribute("aria-current", "page"); } else $("[aria-current]", nb).setAttribute("aria-current", "true"); document.body.appendChild(nb); return; }
     var mc = String(C.page).indexOf("mc/") === 0, ici = location.pathname.split("/").pop(), side = el("aside", "qk-side"), tabs = el("nav", "qk-tabs"), h = "", t = "";
     function lien(u, ic, nom, on) { return '<a href="' + u + '"' + (on ? ' class="on"' : "") + "><i>" + ic + "</i>" + esc(nom) + "</a>"; }
     if (mc && /(^#|&)ap=1/.test(location.hash)) {
@@ -188,7 +257,7 @@
     var p = C.projets[t.projet] || { nom: t.projet };
     var meta = [];
     if (t.statut !== "a_faire") meta.push(NOMS_STATUT[t.statut] || t.statut);
-    if (t.echeance) meta.push("pour le " + dateCourte(t.echeance));
+    if (t.echeance) { var rj = MO && t.statut !== "fait" && /^\d{4}-\d\d-\d\d$/.test(t.echeance) ? Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t.echeance + "T12:00")) / 864e5) : 0; meta.push(rj > 0 && rj < 150 ? '<span class="qk-ret">' + (rj === 1 ? "prévu hier" : rj < 60 ? "prévu il y a " + rj + " jours" : "prévu il y a " + Math.round(rj / 30) + " mois") + "</span>" : "pour le " + dateCourte(t.echeance)); }
     if (t.resume) meta.push(esc(t.resume));
     var s = '<summary><input type="checkbox" class="qk-fait"' + (t.statut === "fait" ? " checked" : "") + ' aria-label="Fait">'
       + '<span class="qk-tt"><b>' + esc(t.titre) + "</b>" + (meta.length || surQG ? "<small>" + (surQG ? esc(p.nom) + (meta.length ? " · " : "") : "") + meta.join(" · ") + "</small>" : "") + "</span></summary>";
@@ -786,6 +855,7 @@
     var mesDocs = (DOCS || []).filter(function (d) { return d.projet === C.projet && (d.type === "page" || d.type === "outil"); });
     if (!libres.length && !mesDocs.length) { zone.hidden = true; return; }
     zone.hidden = false;
+    if (MO && !libres.length && zone.dataset.qkAuto && zone.nextElementSibling) main.appendChild(zone); // rien à faire ici : la liste des pages passe en bas
     var mk = function (t) {
       var d; try { d = fiche(t, false); } catch (e) { d = el("details", "qk-fiche", "<summary><span class=\"qk-tt\"><b>" + esc(t.titre) + "</b></span></summary>"); d.id = "t-" + t.id; }
       if (ouverts[d.id]) d.open = true; return d; };
@@ -793,10 +863,10 @@
     var actifs = libres.filter(vivante).sort(tri), frigo = libres.filter(function (t) { return ouverte(t) && congele(t); }).sort(tri);
     var attente = libres.filter(function (t) { return t.statut === "attente" || t.statut === "bloque"; }).sort(tri);
     var faites = libres.filter(function (t) { return t.statut === "fait"; });
-    if (actifs.length) { zone.appendChild(el("p", "qk-lab2", "La prochaine ici")); var d0 = mk(actifs[0]); d0.classList.add("qk-premiere"); zone.appendChild(d0); }
+    if (actifs.length) { zone.appendChild(el("p", "qk-lab2", MO ? "À faire en premier" : "La prochaine ici")); var d0 = mk(actifs[0]); d0.classList.add("qk-premiere"); if (MO) { var im = el("img", "qk-img"); im.alt = ""; im.src = C.kit.replace(/kit\.js.*$/, "accueil/" + visuel(actifs[0])); im.onerror = function () { im.remove(); }; $("summary", d0).appendChild(im); } zone.appendChild(d0); if (MO) replier(zone); }
     else if (libres.length) zone.appendChild(el("p", "qk-lab2", "Rien à faire ici pour l'instant 🌿"));
     var reste = actifs.slice(1).concat(attente);
-    if (reste.length) { var de = pli("reste", "Voir les " + reste.length + " autre" + (reste.length > 1 ? "s" : "")); reste.forEach(function (t) { de.appendChild(mk(t)); }); zone.appendChild(de); }
+    if (reste.length) { var de = pli("reste", (reste.length > 1 ? "Voir les " + reste.length + " autres" : "Voir l'autre")); reste.forEach(function (t) { de.appendChild(mk(t)); }); zone.appendChild(de); }
     if (frigo.length) { var dg = pli("frigo", "🧊 Au congélateur (" + frigo.length + ")"); frigo.forEach(function (t) { dg.appendChild(mk(t)); }); zone.appendChild(dg); }
     if (faites.length) { var df = pli("faites", "✓ Déjà faite" + (faites.length > 1 ? "s" : "") + " (" + faites.length + ")"); faites.forEach(function (t) { df.appendChild(mk(t)); }); zone.appendChild(df); }
     if (mesDocs.length) {
@@ -892,7 +962,7 @@
   function grDomaine(d, mode) {
     var cpt = d.cases.filter(grCoche).length, liees = d.cases.map(function (c) { return c.tache; });
     var libres = ETAT.taches.filter(function (t) { return t.grille === d.cle && t.statut !== "fait" && liees.indexOf(t.id) < 0; }).sort(tri);
-    var h = '<section class="gr-dom" style="--k:var(--h' + d.h + ')"><h2>' + esc(d.nom) + ' <small>' + cpt + " / " + d.cases.length + "</small></h2><ul>" + d.cases.map(grCase).join("") + "</ul>";
+    var h = '<section class="gr-dom" id="gr-d' + d.h + '" style="--k:var(--h' + d.h + ')"><h2>' + esc(d.nom) + ' <small>' + cpt + " / " + d.cases.length + "</small></h2><ul>" + d.cases.map(grCase).join("") + "</ul>";
     if (libres.length) h += '<p class="gr-lab">Tâches de ce domaine, sans case</p><ul class="gr-libres">' + libres.map(function (t) { return '<li><button type="button" data-gfiche="' + esc(t.id) + '">' + esc(t.titre) + "</button></li>"; }).join("") + "</ul>";
     if (mode === "page") h += '<textarea data-n="g-note-' + esc(d.code) + '" aria-label="Notes du domaine ' + esc(d.nom) + '" placeholder="Ce qui bloque, une idée, une action à changer… (Claude le lira)"></textarea>';
     return h + "</section>";
@@ -908,7 +978,8 @@
   }
   function grMandala() {
     return '<div class="gr-mandala">' + ((C.grille && C.grille.domaines) || []).map(function (d) {
-      return '<div class="gr-mb" style="--k:var(--h' + d.h + ')"><b>' + esc(d.nom) + "</b>" + d.cases.map(function (c) { return '<span class="gr-mc' + (grCoche(c) ? " ok" : "") + '">' + esc(c.t) + "</span>"; }).join("") + "</div>";
+      var f = d.cases.filter(grCoche).length, s = d.cases.filter(function (c) { return !grCoche(c); })[0];
+      return '<a class="gr-mb" href="#gr-d' + d.h + '" style="--k:var(--h' + d.h + ')"><b>' + esc(d.nom) + '</b><span class="gr-n">' + f + "<small> / " + d.cases.length + '</small></span><span class="gr-mc">' + (s ? esc(s.t) : "Tout est fait") + "</span></a>";
     }).join("") + "</div>";
   }
   function rendreGrille(el) {
@@ -957,14 +1028,14 @@
     if (C.vue === "pilote") { try { window.dispatchEvent(new CustomEvent("qk-donnees", { detail: ETAT })); } catch (e) {} } else if (C.vue === "qg") vueQG(ZONE); else if (C.vue === "docs") vueDocs(ZONE); else if (C.vue === "auto") vueAuto(ZONE); else vueProjet(ZONE, MAIN);
     var gEl = document.getElementById("gr"); if (gEl) rendreGrille(gEl); // 13/12 : Grille 2027 (accueil ou page grille)
     ZONE.style.minHeight = ""; if (Math.abs(window.scrollY - y) > 2 && !(window.__qkVise && Date.now() - window.__qkVise < 2000)) window.scrollTo(0, y);
-    appliquerEtat(MAIN); allerA(); objectif();
+    appliquerEtat(MAIN); if (MO) titresNets(); allerA(); objectif();
   }
   var NOEUD = null, UNEFOIS = false;
   function demarrer(cfgEl) {
     NOEUD = cfgEl;
     C = JSON.parse(cfgEl.textContent); C.cle = C.page;
     MAIN = cfgEl.closest("main") || cfgEl.parentElement;
-    document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre"); if (C.clair || /comptoir/.test(location.pathname)) document.documentElement.classList.add("qk-clair"); // 19/12 : Comptoir écrit en dur sur fond blanc, il reste en clair même si le téléphone est en sombre
+    document.documentElement.classList.add("qk"); if (String(C.page).indexOf("mc/") === 0) document.documentElement.classList.add("qk-mc"); if (C.sombre) document.documentElement.classList.add("qk-sombre"); if (C.clair) document.documentElement.classList.add("qk-clair"); MO = C.vue !== "pilote" && String(C.page).indexOf("mc/") !== 0 && !document.documentElement.classList.contains("qk-clair") && !document.documentElement.classList.contains("qk-pv"); document.documentElement.classList.toggle("qk-mo", MO); // 19/12 : Comptoir écrit en dur sur fond blanc, il reste en clair même si le téléphone est en sombre
     var css = C.kit.replace(/kit\.js.*$/, "kit.css");
     if (!$$("link[rel=stylesheet]").some(function (x) { return /qg-d4bd3c8e\/kit\.css/.test(x.href); })) { var st = el("link"); st.rel = "stylesheet"; st.href = css; document.head.appendChild(st); }
     if (window.__qkCode) lsSet("code", window.__qkCode); else if (!lsGet("code")) try { var ap = localStorage.getItem("ap_code"); if (ap) lsSet("code", ap); } catch (e) {}
