@@ -172,11 +172,24 @@
     while (n) { s = n.nextSibling; if (!(n.nodeType === 1 && /^(SCRIPT|STYLE)$/.test(n.tagName))) d.appendChild(n); n = s; }
     zone.parentNode.insertBefore(d, zone.nextSibling);
   }
+  // émojis décoratifs en début de texte : retirés partout, fenêtres comprises. Gardés : les signes utiles (✅ ⚠️ ❌ ✓) et tes propres textes.
+  var DECO = /^(\s*)(?:(?![✅⚠❌✓✔★▶↗])(?:\p{Extended_Pictographic}|\p{Regional_Indicator})[\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]*)+\s+/u;
+  function sansDeco(racine) {
+    if (racine.nodeType === 3) racine = racine.parentNode;
+    if (!racine || racine.nodeType !== 1) return;
+    var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT), n, l = [];
+    while ((n = w.nextNode())) if (DECO.test(n.nodeValue)) l.push(n);
+    l.forEach(function (x) { if (!x.parentNode.closest("textarea,pre,script,style,option,[contenteditable],.qk-note")) x.nodeValue = x.nodeValue.replace(DECO, "$1"); });
+  }
+  function veilleDeco() {
+    sansDeco(document.body);
+    new MutationObserver(function (m) { m.forEach(function (x) { for (var i = 0; i < x.addedNodes.length; i++) sansDeco(x.addedNodes[i]); }); }).observe(document.body, { childList: true, subtree: true });
+  }
   function titresNets() { // titres sans émoji, comme l'accueil
     $$("h1,h2,h3,.qk-lab2,.qk-plus>summary", MAIN).forEach(function (h) { var n = h.firstChild; while (n && n.nodeType === 1 && n.firstChild) n = n.firstChild; if (n && n.nodeType === 3) { var v = sansEmo(n.data); if (v !== n.data.replace(/^\s+/, "")) n.data = v; } });
   }
   function nav(main) {
-    if (MO) return navMo(main);
+    if (MO) { veilleDeco(); return navMo(main); }
     var b = el("div", "qk-bar"), p = C.projets[C.projet] || {}, mc = String(C.page).indexOf("mc/") === 0;
     if (C.vue === "qg") b.innerHTML = '<span class="qk-jour">' + dateLongue() + "</span>";
     else if (mc && memePage(C.projets.mc.url)) b.innerHTML = '<span class="qk-ici">🐾 Mauvais Cabots</span>';
@@ -672,6 +685,7 @@
       h += '<h2 class="qk-h2">' + esc(g[0]) + '</h2><div class="qk-autos">' + g[1].map(function (a) {
         var vu = "";
         if (a[6] === "brief") vu = d ? (d.jour === jour() ? "✓ Passé aujourd'hui" + (d.b && d.b.heure ? " à " + heureFr(d.b.heure) : "") : "Dernier passage : " + dateCourte(d.jour)) : "";
+        if (MO) return '<details class="qk-auto' + (a[5] === "off" ? " off" : "") + '"><summary><b>' + esc(a[2]) + "</b>" + (a[0] ? '<span class="qk-auto-q">' + esc(a[0]) + "</span>" : "") + (vu ? '<span class="qk-auto-vu">' + vu + "</span>" : "") + "</summary><p>" + esc(a[3]) + "</p>" + (a[4] ? '<p class="qk-auto-o">' + esc(a[4]) + "</p>" : "") + "</details>";
         return '<div class="qk-auto' + (a[5] === "off" ? " off" : "") + '"><span class="qk-auto-e">' + a[1] + '</span><div><p class="qk-auto-t"><b>' + esc(a[2]) + "</b>"
           + (a[0] ? '<span class="qk-auto-q">' + esc(a[0]) + "</span>" : "") + "</p><p>" + esc(a[3]) + "</p>"
           + (a[4] || vu ? '<p class="qk-auto-o">' + esc(a[4]) + (vu ? '<span class="qk-auto-vu">' + vu + "</span>" : "") + "</p>" : "") + "</div></div>";

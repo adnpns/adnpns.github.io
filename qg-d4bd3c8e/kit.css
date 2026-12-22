@@ -594,3 +594,18 @@ html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #sp .hero{background:linear-gradient(150de
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #cp{--ok:#1a7534}
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) .qk-bande .qk-sync{top:12px;right:auto;left:12px;z-index:1}
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #gr .gr-c input[type=checkbox]{width:28px;height:28px}
+/* ---------- 22/12, fin : pages bavardes repliées ---------- */
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto{display:block;padding:0}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>summary,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>summary{list-style:none;cursor:pointer;position:relative;display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:64px;box-sizing:border-box;padding:12px 44px 12px 17px;font-size:16.5px;font-weight:700;line-height:1.25}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>summary::-webkit-details-marker,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>summary::-webkit-details-marker{display:none}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>summary:after,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>summary:after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:24px;font-weight:400;color:#8e8e93}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto[open]>summary:after,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli[open]>summary:after{transform:translateY(-50%) rotate(90deg)}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>summary .qk-auto-q{font-size:15px;font-weight:500;color:#c9c9cf}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>summary .qk-auto-vu{font-size:14px;font-weight:500;margin:0;color:#a9a9af}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.qk-auto>p{margin:0 17px 14px;font-size:15.5px;line-height:1.45;overflow-wrap:anywhere}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli{background:linear-gradient(160deg,#242428,#1a1a1d);border-radius:24px;margin:0 0 10px;overflow:hidden}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>summary small{font-size:15px;font-weight:500;color:#c9c9cf}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>:not(summary){margin-left:12px;margin-right:12px}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli .r,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli .bloc{background:#111113!important}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #et section.plie{margin-bottom:0}
+html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #im section.rien{margin:0 0 10px}
