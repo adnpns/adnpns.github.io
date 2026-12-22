@@ -1,4 +1,4 @@
-:root{--ecru:#F1EBE1;--encre:#1B1714;--rouge:#E5432B;--bleu:#2B5BD7;--gris:#655E55;--vert:#2F8F4E;--rouge-txt:#B3301D;--rouge-fond:#BF3320;
+:root{--ecru:#F1EBE1;--encre:#1B1714;--rouge:#E5432B;--bleu:#1B42A8;--gris:#544D45;--vert:#2F8F4E;--rouge-txt:#B3301D;--rouge-fond:#BF3320;
 --mono:'Rubik Mono One',ui-monospace,monospace;--serif:'Source Serif 4',Georgia,serif;
 --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -13,12 +13,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .retour{min-height:44px;padding-right:12px;display:flex;align-items:center}
 
 /* chiffres géants superposés */
-.affiche{position:relative;height:228px;margin:6px 0 0;overflow:hidden;isolation:isolate}
-.affiche .g{position:absolute;font-family:var(--mono);line-height:.8;letter-spacing:-.04em;padding:0 .1em;mix-blend-mode:multiply;white-space:nowrap;transform:translateZ(0)}
-.affiche .g1{color:var(--rouge);left:0;top:14px}
-.affiche .g2{color:var(--bleu);right:0;top:104px;opacity:.9}
-.affiche .l1,.affiche .l2{position:absolute;font-family:var(--mono);font-size:11px;text-transform:uppercase}
-.affiche .l1{left:0;bottom:2px}.affiche .l2{right:0;bottom:2px;color:var(--bleu)}
 .anim .g1{animation:glisseA .9s cubic-bezier(.2,.8,.2,1) both}.anim .g2{animation:glisseB .9s cubic-bezier(.2,.8,.2,1) both}
 @keyframes glisseA{from{transform:translate3d(-60%,0,0)}to{transform:translateZ(0)}}
 @keyframes glisseB{from{transform:translate3d(60%,0,0)}to{transform:translateZ(0)}}
@@ -213,12 +207,6 @@ input::placeholder{color:#655E55}
 .jj~.bas{margin-top:12px}
 
 /* ---- v2.1 : route de progression (accueil), Jour J, duo */
-.route{position:relative;margin:4px 0 2px;border-top:2px solid var(--encre);border-bottom:2px solid var(--encre);height:76px;overflow:hidden}
-.route svg{display:block;width:100%;height:100%}
-.route{height:auto;aspect-ratio:340/76}
-.route-l{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;text-transform:uppercase;margin-top:6px}
-.route-l span:last-child{color:var(--rouge)}
-.route .moi{transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
 .jj{border-top:0;padding-top:0}
 .duo-bloc{border-top:2px solid var(--encre);margin-top:22px;padding-top:4px}
 .duo-bloc h2{margin-top:10px}
@@ -233,10 +221,6 @@ details.pari-new summary::-webkit-details-marker{display:none}
 .ligne-champ input{height:100%}
 
 /* ---- v2.2 : un chiffre, deux encres */
-.affiche{height:auto;overflow:visible}
-.affiche .g,.affiche .g1,.affiche .g2{left:-.19em;right:auto;top:10px;opacity:1}
-.affiche .l1,.affiche .l2{font-size:13px;bottom:0}.affiche .l2{color:var(--encre)}
-.affiche+.aide{margin-top:6px}
 #app{overflow-x:clip}
 .menu{border-top:2px solid var(--encre)}
 .menu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;border-bottom:1px solid #cfc6b8}
@@ -247,18 +231,56 @@ details.pari-new summary::-webkit-details-marker{display:none}
 .et-titre .m{font-family:var(--serif);font-size:15px;text-transform:none}
 .haut,.route-l{font-size:13px}.route{margin-top:16px}.route-l span:last-child{color:var(--encre)}
 .q{margin-top:14px}.scene{margin-top:10px}
-.affiche.seul .l1,.affiche.seul .l2{left:calc(var(--s)*.98);right:auto;width:auto;max-width:170px;text-align:left;line-height:1.25}
-.affiche.seul .l1{bottom:44px;top:auto}.affiche.seul .l2{bottom:14px;font-size:20px}
 
-.duel{position:relative;isolation:isolate;margin:10px 0 0;display:flex;align-items:flex-end}
-.duel span{font-family:var(--mono);line-height:.8;mix-blend-mode:multiply;color:var(--rouge);margin-left:-.06em}
-.duel span+span{color:var(--bleu);margin-left:-.3em}
-.duel-l{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 12px;font-size:17px}
-.duel-l b{font-family:var(--mono);font-weight:400;font-size:24px}
 .jj .q{font-size:26px}
 .phrase+.gros{margin-top:0}
-.affiche .l2,.duel-l b{word-spacing:-.35em}.jj span+*{font-size:25px}
 /* petits titres et libellés en Source Serif ; Rubik Mono reste aux grands chiffres, titres d'écran et boutons */
 h2,.m,.haut,.haut .retour,.route-l,.affiche .l1,.affiche .l2,.liens button,.cj-plan,.multi,details.pari-new summary{font-family:var(--serif);font-weight:700;text-transform:none;letter-spacing:0;word-spacing:0}
 h2{font-size:21px}.haut,.haut .retour,.route-l,.cj-plan,.multi{font-size:16px}.m.petit,.m{font-size:16px}
-.affiche .l1,.affiche .l2,.affiche.seul .l2{font-size:19px}
+
+/* ---- v8 : photos en deux encres, chiffre peint */
+.heros{position:relative;margin:8px -18px 0;height:264px;background:var(--ecru) center/cover no-repeat;overflow:hidden;isolation:isolate}
+.heros.sol{height:404px;background-position:50% 100%;perspective:420px}
+.peint{position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:168px;line-height:.8;letter-spacing:-.05em;color:var(--ecru);text-shadow:var(--d,5px) calc(var(--d,5px)*.6) 0 var(--rouge);white-space:nowrap}
+.sol .peint{left:0;right:0;bottom:-6px;text-align:center;font-size:122px;transform-origin:50% 100%;transform:rotateX(46deg) scaleY(1.75)}
+.sol .peint.n2{font-size:150px}.sol .peint.n4{font-size:96px}
+.titre{margin:14px 0 16px}.titre h1{margin:0;font-size:27px;line-height:1.05}.titre p{margin:6px 0 0;font-size:18px;line-height:1.35}
+.score-h .peint{animation:peint .7s cubic-bezier(.2,.8,.2,1) both}@keyframes peint{from{text-shadow:26px 16px 0 var(--rouge)}}
+.peint.n4{font-size:118px}.peint.n5{font-size:104px}
+.compteur{grid-template-columns:auto 1fr}
+.menu b{font-size:22px}.menu button{min-height:58px}.menu span{font-size:17px}
+.scene{border:0!important;margin-left:-18px;margin-right:-18px;width:calc(100% + 36px)!important;max-width:none!important}
+.titre h1{text-transform:none}
+.peint.n3{font-size:138px}.peint.n4{font-size:106px}.peint.n5{font-size:86px}
+.sol+.titre h1{font-size:22.5px}
+.scene{aspect-ratio:auto!important;height:min(44vh,370px);max-height:none!important}
+.haut span:first-letter{text-transform:uppercase}
+
+/* ---- v8 : bandeaux et titres */
+h1{word-spacing:-.38em}.titre{margin:24px 0 18px}.sol+.titre h1{font-size:26px}
+.suivante{display:block;width:calc(100% + 36px);margin:0 -18px 14px;padding:16px 18px 18px;text-align:left;background:var(--rouge-f,#BF3320);color:#fff}
+.suivante span{display:block;font-size:16px}.suivante b{display:block;font-size:27px;line-height:1.15;font-weight:700;margin-top:2px}
+.liens-fin{display:flex;justify-content:space-between}.liens-fin button{min-height:48px;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.fin-txt.niv{border:0;border-top:2px solid var(--encre);padding:14px 0 0;margin-left:0;font-size:24px;line-height:1.25;font-weight:600}
+.stats span{font-size:16px}
+.score-h .heros{height:350px;background-position:50% 62%}.score-h .peint.n3{font-size:112px}
+
+/* ---- v8 : la même affiche partout */
+.sol+.titre h1{font-size:23.5px}
+.heros{height:330px}.heros .n3{font-size:112px}.heros .n4{font-size:98px}.heros .n5{font-size:82px}
+[style*="velo.png"]{background-position:50% 88%}[style*="auto.png"]{background-position:50% 30%}[style*="feu.png"]{background-position:50% 50%}
+[style*="auto.png"] .peint{text-shadow:var(--d,5px) calc(var(--d,5px)*.6) 0 var(--bleu)}
+.heros+.cache+.suivante{margin-top:0}
+.face{position:relative;height:290px;margin:4px -18px 0;overflow:hidden;isolation:isolate}
+.face b{position:absolute;top:26px;font-family:var(--mono);font-weight:400;font-size:300px;line-height:.8;letter-spacing:-.05em;mix-blend-mode:multiply;color:var(--rouge);left:-4px}
+.face b+b{left:auto;right:4px;color:var(--bleu)}
+.face .k2{font-size:180px;top:20px}.face .k2+b,.face b+.k2{top:120px}.face .k3{font-size:125px}
+.face-l{display:flex;justify-content:space-between;font-size:21px;font-weight:700}.face-l span{color:var(--rouge-f,#BF3320)}.face-l span+span{color:var(--bleu)}
+.regle{margin:14px 0}.regle summary{min-height:44px;display:flex;align-items:center;font-size:17px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer;list-style:none}.regle summary::-webkit-details-marker{display:none}
+.dernier{display:block;width:100%;text-align:left;margin:34px 0 8px}.dernier b{display:block;font-family:var(--mono);font-weight:400;font-size:88px;line-height:.85;letter-spacing:-.05em;color:var(--rouge);text-shadow:4px 3px 0 var(--bleu);white-space:nowrap}.dernier span{display:block;font-size:20px;margin-top:14px}
+.btn,.gros,.valider{word-spacing:-.3em}.aide{font-size:17px}.jj-q{font-size:26px!important}
+.dernier b{font-size:80px;margin-left:-.07em}p,.dernier span,h2,.q,.jj-q{text-wrap:pretty}
+[style*="velo.png"] .peint{bottom:112px}
+@media (max-width:360px){.sol+.titre h1{font-size:20px}.heros .n3{font-size:96px}.heros .n4{font-size:84px}.heros .n5{font-size:69px}.dernier b{font-size:66px}.sol .peint.n3{font-size:116px}.face b{font-size:250px}.face .k2{font-size:150px}.face .k3{font-size:104px}}
+.btn,.gros,.valider{font-family:var(--serif)!important;font-weight:700!important;font-size:20px!important;text-transform:none!important;letter-spacing:0!important;word-spacing:0!important}
+.liens button{min-height:48px;font-size:17px}.suivante{padding-top:18px}
