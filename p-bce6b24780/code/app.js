@@ -137,7 +137,7 @@ function accueil(){charger();if(COACH)return coachAccueil();
  const lock=n.i<2;
  const nd=P.etapes.filter(e=>S.demarches[e.id]).length;
  ecran(`<h1 class="cache">Code de la route</h1><div class="haut"><span>Code de la route</span><span>${j>0?"J-"+j:"Jour J"}</span></div>
- ${affiche(serie,p/100,serie>1?"jours d'affilée":"jour d'affilée",p+" % prêt",200)}
+ ${affiche(p,p/100,"% prêt",serie+(serie>1?" jours":" jour")+" d'affilée")}
  <p class="aide">${p>=100?"Les deux encres sont calées : tu es prêt.":"Les deux encres se calent à mesure que tu progresses."}</p>
  ${routeSVG()}
  <p class="phrase">${phrase}</p>
@@ -371,7 +371,7 @@ function jourJ(num){vue="jourj";let n=num?+num:null;
  if(!n){const pas=JJ.map((_,k)=>k+1).filter(k=>!S.jj[k]);n=pas.length?hasard(pas):1+Math.floor(Math.random()*100)}
  const c=JJ[n-1],su=Object.values(S.jj).filter(x=>x).length;let etape=0;
  ecran(`${haut("Examen pratique")}<h1>Jour J</h1>
- ${affiche(String(n).padStart(2,"0"),su/100,"carte tirée",su+" sues sur 100",130)}<div class="jj"><span class="m petit">${c[0]==="int"?"Vérification intérieure":"Vérification extérieure"}</span>
+ ${affiche(String(n).padStart(2,"0"),su/100,"numéro de carte",su+" sues sur 100",130)}<div class="jj"><span class="m petit">${c[0]==="int"?"Vérification intérieure":"Vérification extérieure"}</span>
  <div class="jj-q">${esc(c[1])}</div><div class="jj-r" id="r1" hidden>${fmtR(c[2]||"Montre-le ou fais-le sans hésiter.")}</div>
  <div id="q2" hidden><span class="m petit">Sécurité routière</span><div class="jj-q">${esc(c[3])}</div><div class="jj-r" id="r2" hidden>${fmtR(c[4])}</div></div>
  <div id="q3" hidden><span class="m petit">Premiers secours</span><div class="jj-q">${esc(c[5])}</div><div class="jj-r" id="r3" hidden>${fmtR(c[6])}</div></div></div>

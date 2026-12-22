@@ -93,7 +93,7 @@ window.sceneSVG=function(sc){
   me=[175,240];Object.assign(pos,{devant:[175,110,0],derriere:[175,292,0],face:[125,50,180],bord:[220,132,0],trottoir:[220,132,0]});
   if(r==="passage-niveau")pos.gauche=[150,113,90];
  }
- if(sc.panneau){const p=parId(sc.panneau);s+=`<g transform="translate(${r==="rondpoint"?200:r==="carrefour"?200:210},${r==="rondpoint"?200:r==="carrefour"?200:180}) scale(.36)">${panneauG(p)}</g>`}
+ if(sc.panneau){const p=parId(sc.panneau);s+=`<g transform="translate(${r==="rondpoint"?226:r==="carrefour"?205:212},${r==="rondpoint"?226:r==="carrefour"?205:180}) scale(${r==="rondpoint"?.66:.8})">${panneauG(p)}</g>`}
  if(sc.feu)s+=feuG(sc.feu,r==="carrefour"?212:222,r==="carrefour"?214:170);
  (sc.autres||[]).forEach(a=>{let p=pos[a.p]||pos.devant||[150,80,0];
   if(a.t==="bus"&&a.p==="bord")p=[220,150,0];

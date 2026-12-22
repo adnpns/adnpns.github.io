@@ -258,3 +258,7 @@ details.pari-new summary::-webkit-details-marker{display:none}
 .jj .q{font-size:26px}
 .phrase+.gros{margin-top:0}
 .affiche .l2,.duel-l b{word-spacing:-.35em}.jj span+*{font-size:25px}
+/* petits titres et libellés en Source Serif ; Rubik Mono reste aux grands chiffres, titres d'écran et boutons */
+h2,.m,.haut,.haut .retour,.route-l,.affiche .l1,.affiche .l2,.liens button,.cj-plan,.multi,details.pari-new summary{font-family:var(--serif);font-weight:700;text-transform:none;letter-spacing:0;word-spacing:0}
+h2{font-size:21px}.haut,.haut .retour,.route-l,.cj-plan,.multi{font-size:16px}.m.petit,.m{font-size:16px}
+.affiche .l1,.affiche .l2,.affiche.seul .l2{font-size:19px}
