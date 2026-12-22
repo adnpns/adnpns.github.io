@@ -1,5 +1,5 @@
 // Cache hors ligne de l'appli Code. Changer VERSION à chaque mise en ligne.
-const VERSION="code-v5",FICHIERS=["./","index.html","app.css","app.js","dessins.js","data.js","permis.js","jourj.js","manifest-pauline.webmanifest","manifest.webmanifest","icon-180.png","icon-512.png"];
+const VERSION="code-v6",FICHIERS=["./","index.html","app.css","app.js","dessins.js","data.js","permis.js","jourj.js","manifest-pauline.webmanifest","manifest.webmanifest","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FICHIERS)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==VERSION).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.method!=="GET")return;

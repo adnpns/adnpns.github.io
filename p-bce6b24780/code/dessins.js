@@ -57,8 +57,8 @@ const SOL="#E3DBCD",ROUTE="#55504A",TR="#F4F1EA";
 function veh(t,x,y,ang){
  const g=(inner)=>`<g transform="translate(${x},${y}) rotate(${ang||0})">${inner}</g>`;
  switch(t){
- case "voiture":return g(`<rect x="-11" y="-19" width="22" height="38" rx="4" fill="${B}"/><rect x="-8" y="-12" width="16" height="9" fill="#cfe0ff"/>`);
- case "moi":return g(window.voitureMoi());
+ case "voiture":return g(`<rect x="-14" y="-22" width="22" height="38" rx="4" fill="#E5432B"/><rect x="-11" y="-19" width="22" height="38" rx="4" fill="${B}"/><rect x="-8" y="-12" width="16" height="9" fill="#cfe0ff"/>`);
+ case "moi":return g(`<rect x="-14" y="-22" width="22" height="38" rx="4" fill="${B}"/>`+window.voitureMoi());
  case "bus":return g(`<rect x="-13" y="-36" width="26" height="72" rx="3" fill="#2F8F4E"/><rect x="-10" y="-32" width="20" height="8" fill="#d8f0de"/>`);
  case "camion":return g(`<rect x="-14" y="-40" width="28" height="80" fill="#8A8278"/><rect x="-12" y="-40" width="24" height="16" fill="#5d564f"/>`);
  case "pompiers":return g(`<rect x="-13" y="-30" width="26" height="60" rx="3" fill="${R}"/><rect x="-10" y="-26" width="20" height="6" fill="#4d8cff" class="blink"/>`);
