@@ -73,9 +73,15 @@
     }).catch(function () { indic("hors ligne", true); });
   }
   var DOCS = null, docsEnCours = false;
+  // 24/12 : la page où Adrien trie les designs proposés par Claude, toujours en tête de « QG et organisation »
+  var DESIGNS = "https://claude.ai/artifact/3NHxAqptoEA3xRtyCWh7Z7";
+  function avecDesigns(l) {
+    l = (l || []).filter(function (d) { return String(d.url).indexOf(DESIGNS) !== 0; });
+    return [{ projet: "qg", type: "outil", titre: "Designs à trier", note: "Mes goûts et les propositions de Claude", url: DESIGNS + "#propositions" }].concat(l);
+  }
   function chargerDocs() {
     if (docsEnCours) return; docsEnCours = true;
-    appel({ action: "docs" }).then(function (r) { DOCS = r.docs; lsSet(cleDocs(), DOCS); docsEnCours = false; rendre(); })
+    appel({ action: "docs" }).then(function (r) { DOCS = avecDesigns(r.docs); lsSet(cleDocs(), DOCS); docsEnCours = false; rendre(); })
       .catch(function () { docsEnCours = false; });
   }
   function majLocale(t) {
