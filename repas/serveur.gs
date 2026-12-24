@@ -8,7 +8,7 @@ function installer() {
     var f = SpreadsheetApp.create('QG — Repas'), s = f.getSheets()[0];
     s.setName('donnees');
     s.getRange('A:D').setNumberFormat('@');
-    s.getRange(1, 1, 1, 4).setValues([['cle', 'valeur', 'modifie', 'rev']]);
+    s.getRange(1, 1, 1, 4).setValues([['cle', 'modifie', 'rev', 'valeur']]);
     P.setProperty('CODE', Utilities.getUuid().replace(/-/g, ''));
     P.setProperty('REV', '0');
     P.setProperty('FEUILLE', f.getId());
@@ -23,35 +23,37 @@ function doPost(e) {
     var q = JSON.parse(e.postData.contents), code = P.getProperty('CODE');
     if (!code || q.code !== code) return rep({ ok: false, err: 'code' });
     if (!verrou.tryLock(15000)) return rep({ ok: false, err: 'occupe' });
+    // Colonnes : cle, modifie, rev, valeur. On ne lit les valeurs (photos comprises) que pour les lignes utiles.
     var s = SpreadsheetApp.openById(P.getProperty('FEUILLE')).getSheetByName('donnees');
-    var L = s.getLastRow() > 1 ? s.getRange(2, 1, s.getLastRow() - 1, 4).getValues() : [];
-    var rev = Number(P.getProperty('REV')), ou = {}, change = false, max = Date.now() + 60000;
+    var nb = s.getLastRow() - 1, L = nb > 0 ? s.getRange(2, 1, nb, 3).getValues() : [];
+    var rev = Number(P.getProperty('REV')), neuve = rev + 1, ou = {}, neuves = [], change = false, max = Date.now() + 60000;
     L.forEach(function (l, i) { ou[l[0]] = i; });
     (q.puts || []).slice(0, 5000).forEach(function (p) {
       var k = String(p[0]), v = JSON.stringify(p[1]), t = Math.min(Number(p[2]) || 0, max);
-      if (!/^[a-z]:/.test(k) || k.length > 120 || v === undefined || v.length > 20000) return;
-      if (k in ou && Number(L[ou[k]][2]) >= t) {
-        // Une version plus récente existe : on la renvoie au téléphone qui était en retard.
-        if (L[ou[k]][1] !== v) { L[ou[k]][3] = String(rev + 1); change = true; }
+      if (!/^[a-z]:/.test(k) || k.length > 120 || v === undefined || v.length > 49000) return;
+      if (!(k in ou)) { ou[k] = -1 - neuves.length; neuves.push([k, String(t), String(neuve), v]); change = true; return; }
+      var i = ou[k];
+      if (i < 0) { neuves[-1 - i] = [k, String(t), String(neuve), v]; return; }
+      if (Number(L[i][1]) > t) { L[i][2] = String(neuve); s.getRange(i + 2, 3, 1, 1).setValues([[L[i][2]]]); change = true; return; }
+      if (Number(L[i][1]) === t) {
+        // Même date : la première version gagne, on la renvoie si l'autre téléphone en a une différente.
+        if (s.getRange(i + 2, 4, 1, 1).getValues()[0][0] !== v) { L[i][2] = String(neuve); s.getRange(i + 2, 3, 1, 1).setValues([[L[i][2]]]); change = true; }
         return;
       }
-      if (!(k in ou)) { ou[k] = L.length; L.push([k, '', '', '']); }
-      L[ou[k]] = [k, v, String(t), String(rev + 1)];
+      L[i] = [k, String(t), String(neuve)];
+      s.getRange(i + 2, 1, 1, 4).setNumberFormat('@').setValues([[k, String(t), String(neuve), v]]);
       change = true;
     });
-    if (change) {
-      rev++;
-      var limite = Utilities.formatDate(new Date(Date.now() - 60 * 864e5), 'Europe/Paris', 'yyyy-MM-dd');
-      var garde = L.filter(function (l) { var d = /^[mkr]:(\d{4}-\d\d-\d\d)/.exec(l[0]); return !d || d[1] >= limite; });
-      var avant = s.getLastRow() - 1;
-      s.getRange(2, 1, garde.length, 4).setNumberFormat('@').setValues(garde);
-      if (avant > garde.length) s.getRange(garde.length + 2, 1, avant - garde.length, 4).clearContent();
-      SpreadsheetApp.flush();
-      P.setProperty('REV', String(rev));
-      L = garde;
+    if (neuves.length) s.getRange(L.length + 2, 1, neuves.length, 4).setNumberFormat('@').setValues(neuves);
+    if (change) { SpreadsheetApp.flush(); rev = neuve; P.setProperty('REV', String(rev)); }
+    var depuis = Number(q.depuis) || 0, items = [];
+    if (depuis === 0 && L.length) {
+      s.getRange(2, 1, L.length, 4).getValues().forEach(function (l) { items.push([l[0], JSON.parse(l[3]), Number(l[1])]); });
+    } else {
+      L.forEach(function (l, i) { if (Number(l[2]) > depuis) items.push([l[0], JSON.parse(s.getRange(i + 2, 4, 1, 1).getValues()[0][0]), Number(l[1])]); });
     }
-    var depuis = Number(q.depuis) || 0;
-    return rep({ ok: true, rev: rev, items: L.filter(function (l) { return Number(l[3]) > depuis; }).map(function (l) { return [l[0], JSON.parse(l[1]), Number(l[2])]; }) });
+    neuves.forEach(function (l) { items.push([l[0], JSON.parse(l[3]), Number(l[1])]); });
+    return rep({ ok: true, rev: rev, items: items });
   } catch (x) {
     return rep({ ok: false, err: 'erreur' });
   } finally { try { verrou.releaseLock(); } catch (x) {} }

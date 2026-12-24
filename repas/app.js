@@ -2,11 +2,11 @@
 const $ = s => document.querySelector(s);
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const idAlea = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => (b%36).toString(36)).join('') + Date.now().toString(36).slice(-3);
-const COUL = ['#c51d2a','#1f5fbf','#8a3ea8','#a34d00','#0b7285','#9c2463','#4d6b00','#5b46c9'];
+const COUL = ['#d8392b','#1f4fbf','#532a66','#1c7d4d','#b8560f','#a3265b','#0b6b84','#17265c'];
 const EX = 'exemple';
 
 /* Sauvegarde sur le téléphone */
-const loc = {get(k){ try { return JSON.parse(localStorage.getItem('repas.'+k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem('repas.'+k, JSON.stringify(v)); } catch {} }};
+const loc = {plein:false, get(k){ try { return JSON.parse(localStorage.getItem('repas.'+k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem('repas.'+k, JSON.stringify(v)); this.plein = false; } catch { this.plein = true; } }};
 let moi = loc.get('moi'), lien = loc.get('lien'), attente = loc.get('attente') || {}, rev = loc.get('rev') || 0;
 S = loc.get('S') || {};
 const h = new URLSearchParams(location.hash.slice(1)), inv = /^([\w-]{20,200})\.([0-9a-f]{32})$/.exec(h.get('f') || '');
@@ -64,6 +64,7 @@ async function synchro() {
 setInterval(() => { if (!document.hidden) synchro(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (gens().length && !lien) { ajuster(poser); sauver(); } rendre(); synchro(); } });
 
+const ICONE = {'repas': '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21v-7h-2.5V7c0-2.5 1.2-4 2.5-4z"/>', 'courses': '<path d="M4 9h16l-1.6 10a2 2 0 0 1-2 1.7H7.600a2 2 0 0 1-2-1.700zM8.500 9l2-5.500M15.500 9l-2-5.500M10 13v4M14 13v4"/>', 'gouts': '<path d="M12 20.500C5 16 3 12.300 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.300-2 7-9 11.500z"/>', 'famille': '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.200.8 3.500 2.900 3.500 6"/>'};
 /* Petits morceaux */
 const jourTxt = c => { const n = Math.round((dateDe(c)-dateDe(auj()))/864e5), d = dateDe(c); return n === 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : JOURS[jourSem(c)] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
 const titreC = c => jourTxt(c) + (estSoir(c) ? ' soir' : ' midi');
@@ -78,12 +79,12 @@ const menuTxt = c => { const m = lire('m:'+c) || {}, d = plat(m.d); return conte
 const nomRdv = e => e.n || (e.de === e.a ? 'Repas en famille' : 'Séjour');
 const court = c => { const d = dateDe(c); return JOURS[jourSem(c)].slice(0,3).toLowerCase() + '. ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
 const quand = e => e.de === e.a ? titreC(e.de) : 'Du ' + court(e.de) + ' au ' + court(e.a);
-const assVide = () => SVG('<circle cx="104" cy="108" r="88" fill="#00000014"/><circle cx="100" cy="100" r="88" fill="#fff"/><circle cx="100" cy="100" r="87" fill="none" stroke="#00000012" stroke-width="2"/><circle cx="100" cy="100" r="66" fill="#f7f4f1"/><path d="M64 92c0-30 52-34 58-4 26-2 28 36 2 38H70c-24-2-26-32-6-34z" fill="#c8202f" opacity=".92"/><path d="M78 126v14h38v-14z" fill="#c8202f"/>');
+const deco = t => `<div class="im">${SVG(COMPO[t]({id:'x', ing:[]}, [PAP.orange, PAP.vert]))}</div>`;
 const objet = id => plat(id) || ING[id];
 
 function entete() {
   const p = pMoi(), T = {repas:'À table', courses:'Courses', gouts:'Les goûts', famille:'La famille'};
-  $('#haut').innerHTML = !gens().length ? '' : `<div><h1>${T[vue]}</h1>${etat && etat !== 'À jour' ? `<span class="g pt">${esc(etat)}</span>` : ''}</div><button class="qui" data-a="qui">${p ? tete(p) + esc(p.n) : 'Qui es-tu ?'}</button>`;
+  $('#haut').innerHTML = !gens().length ? '' : `<div><h1>${T[vue]}</h1>${etat && etat !== 'À jour' ? `<span class="g pt">${esc(etat)}</span>` : ''}</div><button class="${p ? 'rond' : ''}" data-a="qui" aria-label="${p ? esc(p.n) + ', changer de personne' : ''}">${p ? tete(p) : 'Qui es-tu ?'}</button>`;
 }
 function rendre() {
   const act = document.activeElement, cle = act && act.dataset && act.closest('main') ? JSON.stringify({...act.dataset}) : null;
@@ -91,47 +92,50 @@ function rendre() {
   if (s && vue === 'famille') vue = 'repas';
   entete();
   $('#nav').hidden = vide;
-  $('#nav').innerHTML = [['repas','Repas'],['courses','Courses'],['gouts','Goûts'],...(s ? [] : [['famille','Famille']])].map(([v,t]) => `<button data-a="vue" data-v="${v}" aria-pressed="${vue === v}">${t}</button>`).join('');
+  $('#nav').innerHTML = [['repas','Repas'],['courses','Courses'],['gouts','Goûts'],...(s ? [] : [['famille','Famille']])].map(([v,t]) => `<button data-a="vue" data-v="${v}" aria-pressed="${vue === v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONE[v]}</svg>${t}</button>`).join('');
   $('#page').innerHTML = vide ? accueil() : {repas:vRepas, courses:vCourses, gouts:vGouts, famille:vFamille}[vue]();
   if (cle) [...document.querySelectorAll('main [data-a]')].find(e => JSON.stringify({...e.dataset}) === cle)?.focus({preventScroll:true});
 }
 
 function accueil() {
   if (lien) return `<div class="vide" style="padding-top:60px"><h1>À table</h1><p class="g">${esc(etat)}</p><button data-a="resync">Réessayer</button></div>`;
-  return `<div class="vide" style="padding-top:36px"><h1>À table en famille</h1><p class="g">Qui vient, qui aime quoi, et le menu se fait tout seul.</p>${assVide()}<button class="p plein" data-a="personne">Commencer</button><button class="l" data-a="exemple" style="margin-top:8px">Voir un exemple</button></div>`;
+  return `<div class="vide acc" style="background:${PAP.bleu};color:#fff"><h1>À table<br>en famille</h1><p>Qui vient, qui aime quoi,<br>et le menu se fait tout seul.</p>${deco('cocotte')}<button class="p plein" data-a="personne">Commencer</button><button class="l" data-a="exemple">Voir un exemple</button></div>`;
 }
 
 /* Accueil : une question s'il y en a une, le prochain repas, puis la suite, une ligne par repas. */
 function vRepas() {
-  const L = prevus(), ex = lire('s:'+EX) ? `<div class="bl li e"><span>Famille d’exemple</span><button class="l" data-a="vider">Créer la mienne</button></div>` : '';
-  if (!L.length) return ex + `<div class="vide">${assVide()}<h2>Quand mangez-vous ensemble ?</h2><p class="g">Un dimanche, une semaine de vacances : l’app s’occupe des menus.</p><button class="p plein" data-a="rdv">Prévoir un repas ou un séjour</button></div>`;
+  const L = prevus(), ex = lire('s:'+EX) ? `<div class="bl fin li e" style="flex-wrap:nowrap"><span>Exemple</span><button class="l" data-a="vider">Créer la mienne</button></div>` : '';
+  if (!L.length) return ex + `<div class="vide acc" style="background:${PAP.soleil};color:#1a1320;margin-top:0"><h2>Quand mangez-vous ensemble ?</h2><p>Un dimanche ou une semaine de vacances.</p>${deco('volaille')}<button class="p plein" data-a="rdv">Prévoir un repas ou un séjour</button></div>`;
   const futurs = L.filter(c => !(c === auj()+'m' && new Date().getHours() >= 15));
   if (!sel || !L.includes(sel)) sel = futurs.find(actif) || futurs[0] || L[0];
   const p = pMoi(), attend = p && !p.ici && rdvs().find(e => (e.inv||[]).includes(p.id) && !reponse(e, p));
   const passe = p && !attend && cles('m:').map(k => k.slice(2)).filter(c => c < auj()+(new Date().getHours() >= 15 ? 'n' : 'a') && c >= decale(auj(),-3) && (p.ici || lire('r:'+c+':'+p.id) || cles('e:').some(k => { const e = lire(k), q = lire('q:'+k.slice(2)+':'+p.id); return e.de <= c && c <= e.a && (e.inv||[]).includes(p.id) && (!q || q.v === 'oui'); }))).sort().reverse().map(c => plat(lire('m:'+c).d)).find(d => d && lire('g:'+p.id+':'+d.id) === null);
-  const q = attend ? `<div class="bl"><h3>${esc(p.n)}, tu viens ?</h3><span class="g">${esc(nomRdv(attend))}. ${quand(attend)}</span>${repBtn(attend, p)}</div>`
+  const q = attend ? `<div class="bl"><h3>${esc(p.n)}, tu viens ?</h3><span class="g pt">${esc(nomRdv(attend))}. ${quand(attend)}</span>${repBtn(attend, p)}</div>`
     : passe ? `<div class="bl"><h3 style="margin-bottom:12px">C’était bon, ${esc(passe.n.toLowerCase())} ?</h3>${boutons(p.id, passe.id, 'gout', 1)}</div>` : '';
   let ev = null, jr = null;
   const liste = L.map(c => { const e = rdvDe(c), id = e ? e.id : 'q', m = lire('m:'+c) || {}, d = plat(m.d), act = actif(c); let h = '';
-    if (id !== ev) { ev = id; jr = null; h += `<div class="li e" style="margin-top:36px"><div><h2 style="margin:0">${esc(e ? nomRdv(e) : 'Tous les jours')}</h2>${e ? `<span class="g">${quand(e)}</span>` : ''}</div>${e ? `<button data-a="venue" data-e="${esc(e.id)}">Qui vient ?</button>` : ''}</div>`; }
+    if (id !== ev) { ev = id; jr = null; h += `<h2 style="margin-bottom:2px">${esc(e ? nomRdv(e) : 'Tous les jours')}</h2>${e ? `<span class="g">${quand(e)}</span><div class="deux2" style="margin-top:14px"><button data-a="venue" data-e="${esc(e.id)}">Qui vient ?</button><button data-a="carte" data-e="${esc(e.id)}">Voir la carte</button></div>` : ''}`; }
     if (c.slice(0,10) !== jr) { jr = c.slice(0,10); h += `<h3 class="jr">${jourTxt(c)}</h3>`; }
-    return h + `<button class="sem" data-a="aller" data-v="${c}" aria-pressed="${c === sel}">${d && act ? assietteSVG(d) : '<span></span>'}<span><span class="g pt">${estSoir(c) ? 'Soir' : 'Midi'}</span><b>${esc(menuTxt(c))}</b></span><span class="g">${act ? nbT(c) : ''}</span></button>`; }).join('');
+    return h + `<button class="sem" data-a="aller" data-v="${c}" aria-pressed="${c === sel}">${d && act ? vignette(d) : '<span class="vg" style="background:var(--carte)"></span>'}<span><span class="g pt">${estSoir(c) ? 'Soir' : 'Midi'}</span><b>${esc(menuTxt(c))}</b></span><span class="g chev" style="display:flex;align-items:center;gap:10px">${act ? nbT(c) : ''}</span></button>`; }).join('');
   return ex + q + hero(sel) + liste + `<button class="plein" data-a="rdv" style="margin-top:28px">Prévoir un autre repas</button>${simple() ? '' : '<button class="l" data-a="refaire" style="width:100%">Refaire tous les menus</button>'}`;
 }
 function hero(c) {
   const k = contexte(c), m = lire('m:'+c) || {}, d = plat(m.d), act = actif(c), qui = presents(c), j = d && act ? juger(d, qui) : null, n = nbT(c);
-  const cote = [['Entrée',m.e],['Dessert',m.s]].filter(x => plat(x[1])).map(([t,x]) => `<button class="l" data-a="fiche" data-c="${c}" data-id="${esc(x)}">${t} : ${esc(plat(x).n)}</button>`).join('<br>');
-  const N = j ? [...j.adapte.map(x => [x.p.n, x.txt]), ...j.refus.map(x => [x.p.n, 'ne mange pas : ' + x.quoi.join(', ')]), ...j.contre.map(x => [x.p.n, 'bof : ' + x.quoi.join(', ')])] : [];
-  return `<section class="hero"><span class="g">${titreC(c)}</span>${d && act ? assietteSVG(d) : assVide()}<h2>${esc(menuTxt(c))}</h2>
-  ${d && act ? `<span class="g">${m.r ? 'Cuisiné la veille, à réchauffer' : duree(d.min) + (VEILLE.has(d.id) ? '. Peut se préparer la veille' : '')}</span>` : ''}${act && cote ? `<div>${cote}</div>` : ''}
-  <button class="tetes" data-a="regler" data-c="${c}" aria-label="Qui est à table, modifier">${qui.slice(0,8).map(tete).join('')}<span>${n ? n + ' à table' : 'Ajouter quelqu’un'}</span></button>
-  ${j && j.ko.length ? `<div class="bl al" style="text-align:left"><b>Attention.</b> ${j.ko.map(x => esc(x.p.n + ' : ' + x.quoi.join(', '))).join('. ')}</div>` : ''}
-  ${!d && act ? '<p style="margin-top:10px">Les allergies et régimes réunis ne laissent aucun plat. Ajoute un plat maison qui va à tous, dans Goûts.</p>' : ''}
-  ${d && act ? `<div class="deux2"><button data-a="autre" data-c="${c}">Autre idée</button><button class="p" data-a="fiche" data-c="${c}" data-id="${esc(d.id)}">La recette</button></div>` : ''}
-  <button class="l" data-a="regler" data-c="${c}">Régler ce repas</button></section>
-  ${N.length ? `<ul class="note">${N.map(([a,b]) => `<li><b>${esc(a)}</b> : <span class="g">${esc(b)}</span></li>`).join('')}</ul>` : ''}${m.why && act ? `<p class="g pt" style="margin-top:10px">Changé tout seul. ${esc(m.why)}.</p>` : ''}`;
+  const N = j ? [...j.adapte.map(x => [x.p, x.txt]), ...j.refus.map(x => [x.p, 'ne mange pas : ' + x.quoi.join(', ')]), ...j.contre.map(x => [x.p, 'bof : ' + x.quoi.join(', ')])] : [];
+  const bon = d && act, f = bon ? fondDe(d) : PAP.ciel, ph = bon && photo(d.id), e = ph ? '#fff' : encre(f);
+  const cote = act ? [['Entrée',m.e],['Dessert',m.s]].filter(x => plat(x[1])).map(([t,x]) => `<button class="chev" data-a="fiche" data-c="${c}" data-id="${esc(x)}">${vignette(plat(x))}<div><span class="g pt">${t}</span><br>${esc(plat(x).n)}</div></button>`).join('') : '';
+  return `<section class="hero ${ph ? 'ph' : ''}" style="background:${f};color:${e};--hc:#fff;--hi:${e};--hb:${e === '#fff' ? '#111' : '#fff'}"><div class="haut"><span>${titreC(c)}</span><span>${bon && !m.r ? duree(d.min) : ''}</span></div>
+  <div class="im">${bon ? image(d) : SVG(COMPO.cocotte({id:'x',ing:[]}, [PAP.creme]))}</div><div class="tx"><h2>${esc(menuTxt(c))}</h2>${bon && (m.r || VEILLE.has(d.id)) ? `<span>${m.r ? 'Cuisiné la veille, à réchauffer' : 'Peut se préparer la veille'}</span>` : ''}
+  <button class="tetes" data-a="regler" data-c="${c}" aria-label="${n} à table, modifier">${qui.slice(0,7).map(tete).join('')}<span>${n ? n + ' à table' : 'Ajouter quelqu’un'}</span></button>
+  ${bon ? `<div class="deux2"><button data-a="autre" data-c="${c}">Autre idée</button><button class="p" data-a="fiche" data-c="${c}" data-id="${esc(d.id)}">La recette</button></div>` : !d && act ? '<p>Les allergies et régimes réunis ne laissent aucun plat. Ajoute un plat maison qui va à tous, dans Goûts.</p>' : ''}</div></section>
+  ${j && j.ko.length ? `<div class="bl al"><b>Attention.</b> ${j.ko.map(x => esc(x.p.n + ' : ' + x.quoi.join(', '))).join('. ')}</div>` : ''}
+  <div class="grp">${N.map(([p,t]) => `<div>${tete(p)}<div><b>${esc(p.n)}</b> <span class="g">${esc(t)}</span></div></div>`).join('')}${cote}<button class="chev" data-a="regler" data-c="${c}">Régler ce repas</button></div>${m.why && act ? `<p class="g pt">Changé tout seul. ${esc(m.why)}.</p>` : ''}`;
 }
-const repBtn = (e, p) => { const q = reponse(e, p); return `<div class="rep" ${e.de === e.a ? 'style="grid-template-columns:1fr 1fr"' : ''}>${[['oui','Oui'],...(e.de === e.a ? [] : [['partie','Une partie']]),['non','Non']].map(([v,t]) => `<button data-a="repond" data-e="${esc(e.id)}" data-p="${esc(p.id)}" data-v="${v}" aria-pressed="${!!q && q.v === v}">${t}</button>`).join('')}</div>`; };
+function dCarte(id) {
+  const e = rdvs().find(x => x.id === id); if (!e) return; let jr = '';
+  ouvrir('La carte', `<div class="menu"><h2>${esc(nomRdv(e))}</h2><span class="g">${quand(e)}</span>${creneauxRdv(e).filter(actif).map(c => { const m = lire('m:'+c)||{}, h = jr === c.slice(0,10) ? '' : `<h3>${jourTxt(c)}</h3>`; jr = c.slice(0,10); return h + `<div style="margin-top:14px"><span class="g pt">${estSoir(c) ? 'Le soir' : 'À midi'}</span>${m.r || !plat(m.d) ? `<b>${esc(menuTxt(c))}</b>` : [m.e,m.d,m.s].map(plat).filter(Boolean).map(d => `<b>${esc(d.n)}</b>`).join('')}</div>`; }).join('')}</div><button class="p plein" data-a="copcarte" data-e="${esc(id)}">Copier pour la famille</button>`); $('#dlg').scrollTop = 0;
+}
+const repBtn = (e, p) => { const q = reponse(e, p); return `<div class="seg ${q ? '' : 'q'}">${[['oui','Oui'],...(e.de === e.a ? [] : [['partie','Une partie']]),['non','Non']].map(([v,t]) => `<button data-a="repond" data-e="${esc(e.id)}" data-p="${esc(p.id)}" data-v="${v}" class="${!q && v === 'oui' ? 'p' : ''}" aria-pressed="${!!q && q.v === v}">${t}</button>`).join('')}</div>`; };
 
 function vCourses() {
   const E = rdvs(), choix = [...E.map(e => [e.id, nomRdv(e)]), ...(quotidien() ? [['q','Tous les jours']] : [])], aj = cles('a:');
@@ -140,13 +144,13 @@ function vCourses() {
   const ligne = (l, ok) => `<li class="${ok ? 'fait' : ''}"><div><label class="c"><input type="checkbox" data-a="coche" data-id="${l.id}" ${ok ? 'checked' : ''}><span>${esc(ING[l.id].n)}</span></label></div><b>${fmtQte(l.id, ok ? l.q : l.reste)}</b></li>`;
   const man = k => { const a = lire(k); return `<li class="${a.ok ? 'fait' : ''}"><div><label class="c"><input type="checkbox" data-a="cocheaj" data-k="${esc(k)}" ${a.ok ? 'checked' : ''}><span>${esc(a.n)}</span></label></div><button class="l" data-a="suppraj" data-k="${esc(k)}" aria-label="Retirer ${esc(a.n)}">Retirer</button></li>`; };
   return `${choix.length > 1 ? `<div class="puces">${choix.map(([v,t]) => `<button data-a="rdvc" data-v="${esc(v)}" aria-pressed="${v === rdvCourses}">${esc(t)}</button>`).join('')}</div>` : ''}
-  ${toutSlots().length > 6 ? `<div class="deux2" style="margin-bottom:14px">${[[1,'3 premiers jours'],[0,'Tout']].map(([v,t]) => `<button data-a="lot" data-v="${v}" aria-pressed="${lot3 === !!v}" ${lot3 === !!v ? 'style="background:var(--ink)"' : 'style="background:var(--doux)"'}>${t}</button>`).join('')}</div>` : ''}
+  ${toutSlots().length > 6 ? `<div class="seg" style="margin:0 0 14px">${[[1,'3 premiers jours'],[0,'Tout']].map(([v,t]) => `<button data-a="lot" data-v="${v}" aria-pressed="${lot3 === !!v}">${t}</button>`).join('')}</div>` : ''}
   <form data-f="achat" class="li" style="flex-wrap:nowrap"><input id="achat" aria-label="Ajouter à la liste" placeholder="Ajouter : café, pain…" maxlength="80" autocomplete="off"><button>Ajouter</button></form>
-  ${aj.length ? `<h2>En plus</h2><ul class="rg">${aj.map(man).join('')}</ul>` : ''}
-  ${Object.entries(RAYONS).map(([r,t]) => { const x = faire.filter(l => ING[l.id].r === r).sort((a,b) => ING[a.id].n.localeCompare(ING[b.id].n,'fr')); return x.length ? `<h2>${t}</h2><ul class="rg">${x.map(l => ligne(l)).join('')}</ul>` : ''; }).join('')}
+  ${aj.length ? `<h2>En plus</h2><ul class="grp co">${aj.map(man).join('')}</ul>` : ''}
+  ${Object.entries(RAYONS).map(([r,t]) => { const x = faire.filter(l => ING[l.id].r === r).sort((a,b) => ING[a.id].n.localeCompare(ING[b.id].n,'fr')); return x.length ? `<h2>${t}</h2><ul class="grp co">${x.map(l => ligne(l)).join('')}</ul>` : ''; }).join('')}
   ${!L.length ? '<p class="g" style="margin-top:28px">Prévois un repas, la liste se remplira toute seule.</p>' : !faire.length ? '<div class="bl"><b>Tout est pris.</b></div>' : ''}
   ${L.length ? '<button class="p plein" data-a="copier">Copier la liste</button><p class="g pt" style="margin-top:12px">Huile, sel, poivre et vinaigre ne sont pas comptés.</p>' : ''}
-  ${fait.length ? `<h2>Déjà pris</h2><ul class="rg">${fait.map(l => ligne(l,1)).join('')}</ul>` : ''}`;
+  ${fait.length ? `<h2>Déjà pris</h2><ul class="grp co">${fait.map(l => ligne(l,1)).join('')}</ul>` : ''}`;
 }
 const toutSlots = () => rdvCourses === 'q' ? creneaux(7) : (e => e ? creneauxRdv(e) : [])(rdvs().find(e => e.id === rdvCourses));
 const slotsCourses = () => { const T = toutSlots(); return lot3 && T.length > 6 ? T.filter(c => c.slice(0,10) < decale(T[0], 3)) : T; };
@@ -165,32 +169,32 @@ function aDemander(p) {
 function vCarte() {
   const p = lire('p:'+serie.p), id = serie.l[serie.i];
   if (!p) { serie = null; return vGouts(); }
-  if (!id) return `<div class="vide">${assVide()}<h2>Merci ${esc(p.n)}</h2><p class="g">Les menus en tiennent déjà compte.</p><form data-f="envie" style="text-align:left"><label class="b" for="envie">Un plat que tu adores et qui manque ?</label><div class="li" style="flex-wrap:nowrap"><input id="envie" maxlength="60" placeholder="Le gratin de Mamie…" autocomplete="off"><button>Ajouter</button></div></form>${aDemander(p).length ? `<button class="plein" data-a="cartes" data-p="${esc(p.id)}">Encore 20 cartes</button>` : ''}<button class="p plein" data-a="fincartes">Terminé</button></div>`;
+  if (!id) return `<div class="vide">${deco('pomme')}<h2>Merci ${esc(p.n)}</h2><p class="g">Les menus en tiennent déjà compte.</p><form data-f="envie" style="text-align:left"><label class="b" for="envie">Un plat que tu adores et qui manque ?</label><div class="li" style="flex-wrap:nowrap"><input id="envie" maxlength="60" placeholder="Le gratin de Mamie…" autocomplete="off"><button>Ajouter</button></div></form>${aDemander(p).length ? `<button class="plein" data-a="cartes" data-p="${esc(p.id)}">Encore 20 cartes</button>` : ''}<button class="p plein" data-a="fincartes">Terminé</button></div>`;
   const x = objet(id);
-  return `<div class="carte"><div class="li e"><button class="l" data-a="recule" ${serie.i ? '' : 'style="visibility:hidden"'}>Retour</button><span class="g">${esc(p.n)}, ${serie.i+1} sur ${serie.l.length}</span><button class="l" data-a="fincartes">Arrêter</button></div><div class="barre"><i style="width:${serie.i/serie.l.length*100}%"></i></div>${dessin(x)}<h2>${esc(x.n)}</h2>${boutons(p.id, id, 'repcarte')}</div>`;
+  return `<div class="li e"><button class="l" data-a="recule" ${serie.i ? '' : 'style="visibility:hidden"'}>Retour</button><span class="g">${serie.i+1} sur ${serie.l.length}</span><button class="l" data-a="fincartes">Arrêter</button></div><div class="barre"><i style="width:${(serie.i+1)/serie.l.length*100}%"></i></div><div class="carte" style="background:${fondDe(x)};color:${encre(fondDe(x))}"><span>${esc(p.n)}, tu aimes ?</span>${image(x)}<h2>${esc(x.n)}</h2></div>${boutons(p.id, id, 'repcarte')}`;
 }
 function listeGouts() {
   const p = lire('p:'+goutDe), T = Object.values(tousPlats()), sert = new Set(T.flatMap(d => d.ing.map(i => i.id)));
   const tout = [...Object.values(ING).filter(i => sert.has(i.id)), ...T], g = x => lire('g:'+p.id+':'+x.id);
   const X = (filtre ? tout.filter(x => norm(x.n).includes(norm(filtre))) : tout.filter(x => g(x))).sort((a,b) => (g(b)||0) - (g(a)||0) || a.n.localeCompare(b.n,'fr'));
-  return X.length ? `<ul class="gt">${X.map(x => `<li><div class="li">${dessin(x)}<b>${esc(x.n)}</b></div>${boutons(p.id, x.id, 'gout', 1)}</li>`).join('')}</ul>` : `<p class="g">${filtre ? 'Rien à ce nom.' : 'Rien de particulier pour l’instant.'}</p>`;
+  return X.length ? `<ul class="gt">${X.map(x => `<li><div class="li">${vignette(x)}<b class="se">${esc(x.n)}</b></div>${boutons(p.id, x.id, 'gout', 1)}</li>`).join('')}</ul>` : `<p class="g">${filtre ? 'Rien à ce nom.' : 'Rien de particulier pour l’instant.'}</p>`;
 }
 function vGouts() {
   if (serie) return vCarte();
   const G = gens(); if (!G.some(p => p.id === goutDe)) goutDe = (G.find(p => p.id === moi) || G[0]).id;
   const p = lire('p:'+goutDe), n = cles('g:'+p.id+':').length, reste = aDemander(p).length, M = cles('x:'), I = cles('i:');
-  return `${G.length > 1 ? `<div class="puces">${G.map(x => `<button class="qui" data-a="goutde" data-v="${esc(x.id)}" aria-pressed="${x.id === goutDe}">${tete(x)}${esc(x.n)}</button>`).join('')}</div>` : ''}
-  <section class="hero">${dessin(objet(aDemander(p)[0] || 'champignon'))}<h2>${n ? 'On continue ?' : 'Qu’est-ce que ' + esc(p.n) + ' aime ?'}</h2><p class="g">${n ? n + ' réponse' + (n > 1 ? 's' : '') + ' déjà données'.replace('s', n > 1 ? 's' : '') : '20 cartes, une minute, on s’arrête quand on veut.'}</p>${reste ? `<button class="p plein" data-a="cartes" data-p="${esc(p.id)}">${n ? '20 cartes de plus' : 'Commencer'}</button>` : ''}</section>
+  return `${G.length > 1 ? `<div class="puces">${G.map(x => `<button data-a="goutde" data-v="${esc(x.id)}" aria-pressed="${x.id === goutDe}">${tete(x)}${esc(x.n)}</button>`).join('')}</div>` : ''}
+  ${(x => `<section class="hero" style="min-height:0;background:${fondDe(x)};color:${encre(fondDe(x))};--hi:${encre(fondDe(x))};--hb:${encre(fondDe(x)) === '#fff' ? '#111' : '#fff'}"><div class="im">${image(x)}</div><div class="tx"><h2>${n ? 'On continue ?' : esc(p.n) + ', tu aimes quoi ?'}</h2><span>${n ? n + (n > 1 ? ' réponses déjà données' : ' réponse déjà donnée') : '20 cartes, une minute.'}</span>${reste ? `<div class="deux2" style="grid-template-columns:1fr"><button class="p" data-a="cartes" data-p="${esc(p.id)}">${n ? '20 cartes de plus' : 'Commencer'}</button></div>` : ''}</div></section>`)(objet(aDemander(p)[0] || 'champignon'))}
   <h2>Ce qui compte pour ${esc(p.n)}</h2><input id="cherche" type="search" aria-label="Chercher un aliment ou un plat" placeholder="Chercher un aliment ou un plat" value="${esc(filtre)}" autocomplete="off"><div id="lg" style="margin-top:10px">${listeGouts()}</div>
-  ${simple() ? '' : `<h2>Les plats de la famille</h2><ul class="rg">${I.map(k => `<li><div><b>${esc(lire(k).n)}</b><br><span class="g pt">Demandé par ${esc(lire(k).q)}, il manque les ingrédients</span></div><button data-a="maison" data-i="${esc(k)}">Compléter</button></li>`).join('')}${M.map(k => `<li><div><b>${esc(lire(k).n)}</b></div><button data-a="maison" data-k="${esc(k)}">Modifier</button></li>`).join('')}</ul><button class="plein" data-a="maison">Ajouter un plat maison</button>`}`;
+  ${simple() ? '' : `<h2>Les plats de la famille</h2><ul class="${I.length+M.length ? 'grp' : ''}">${I.map(k => `<li><div><b>${esc(lire(k).n)}</b><br><span class="g pt">Demandé par ${esc(lire(k).q)}, il manque les ingrédients</span></div><button data-a="maison" data-i="${esc(k)}">Compléter</button></li>`).join('')}${M.map(k => `<li>${vignette(plat(k))}<div><b class="se">${esc(lire(k).n)}</b></div><button class="l" data-a="maison" data-k="${esc(k)}">Modifier</button></li>`).join('')}</ul><button class="plein" data-a="maison">Ajouter un plat maison</button>`}`;
 }
 
 function vFamille() {
-  return `<ul class="rg">${gens().map(p => { const n = cles('g:'+p.id+':').length, inf = [...(p.al||[]).map(a => 'Allergie : ' + ALLERG[a].toLowerCase()), ...(p.re||[]).map(r => REGIMES[r])].join(', '); return `<li>${tete(p)}<div><b>${esc(p.n)}</b><br><span class="g pt">${esc(inf ? inf + '. ' : '')}${n ? n + (n > 1 ? ' goûts notés' : ' goût noté') : 'Goûts à remplir'}</span></div><button data-a="personne" data-p="${esc(p.id)}">Modifier</button></li>`; }).join('')}</ul>
+  return `<ul class="grp" style="margin-top:0">${gens().map(p => { const n = cles('g:'+p.id+':').length, inf = [...(p.al||[]).map(a => 'Allergie : ' + ALLERG[a].toLowerCase()), ...(p.re||[]).map(r => REGIMES[r])].join(', '); return `<li>${tete(p)}<div><b>${esc(p.n)}</b><br><span class="g pt">${esc(inf ? inf + '. ' : '')}${n ? n + (n > 1 ? ' goûts notés' : ' goût noté') : 'Goûts à remplir'}</span></div><button class="l" data-a="personne" data-p="${esc(p.id)}">Modifier</button></li>`; }).join('')}</ul>
   <button class="p plein" data-a="personne">Ajouter quelqu’un</button>
-  <h2>Relier les téléphones</h2>${lien ? `<p class="g">${esc(etat || 'Relié')}. Chacun ouvre son lien, l’app est déjà à son nom.</p><ul class="rg">${gens().map(p => `<li><div><b>${esc(p.n)}</b></div><button data-a="inviter" data-p="${esc(p.id)}">Copier son lien</button></li>`).join('')}</ul><p class="g pt">Qui a le lien voit et modifie les repas et les allergies. À garder en famille.</p><button class="l" data-a="delier">Détacher ce téléphone</button>`
+  <h2>Relier les téléphones</h2>${lien ? `<p class="g">${esc(etat || 'Relié')}. Chacun ouvre son lien, l’app est déjà à son nom.</p><ul class="grp">${gens().map(p => `<li><div><b>${esc(p.n)}</b></div><button class="l" data-a="inviter" data-p="${esc(p.id)}">Copier son lien</button></li>`).join('')}</ul><p class="g pt">Qui a le lien voit et modifie les repas et les allergies. À garder en famille.</p><button class="l" data-a="delier">Détacher ce téléphone</button>`
   : `<p class="g">Pour l’instant, tout reste sur cet appareil.</p><button data-a="relier">Relier</button>`}
-  <h2>Réglages</h2><label class="c"><input type="checkbox" data-a="quotidien" ${quotidien() ? 'checked' : ''}><span><b>Prévoir aussi tous les jours</b><br><span class="g pt">En plus des repas de famille</span></span></label>
+  <h2>Réglages</h2><div class="grp"><label class="c"><span>Prévoir aussi tous les jours<br><span class="g pt">En plus des repas de famille</span></span><input type="checkbox" data-a="quotidien" ${quotidien() ? 'checked' : ''}></label></div>
   <h2>Allergies</h2><p class="g">Un plat qui contient un allergène signalé n’est jamais proposé. Mais l’app ne connaît ni les traces ni la composition des produits du commerce : lis toujours les étiquettes.</p>`;
 }
 
@@ -203,24 +207,25 @@ function dFiche(c, id) {
   const d = plat(id), m = lire('m:'+c) || {}, src = m.d === id && m.r ? m.r : c, suite = m.d === id && suiteDe(src), q = quantites(d, src), n = nbT(src);
   if (suite) { const q2 = quantites(d, suite); for (const i in q2) q[i] = (q[i]||0) + q2[i]; }
   const j = juger(d, presents(c));
-  ouvrir(d.n, `<p class="g">${titreC(src)}, ${n} personne${n > 1 ? 's' : ''}, ${duree(d.min)}</p>
+  ouvrir(d.n, `<div class="tete" style="background:${fondDe(d)}">${image(d)}</div><p class="g">${titreC(src)}, ${n} personne${n > 1 ? 's' : ''}, ${duree(d.min)}</p>
   ${suite ? `<div class="bl"><b>À cuisiner pour deux repas.</b> Les restes servent ${titreC(suite).replace(/^\S/, x => x.toLowerCase())}, pour ${nbT(suite)}. Au frais dès que c’est tiède.</div>` : VEILLE.has(d.id) ? '<div class="bl">Peut se préparer la veille.</div>' : ''}
-  ${j.adapte.length ? `<ul class="note">${j.adapte.map(x => `<li><b>${esc(x.p.n)}</b> : <span class="g">${esc(x.txt)}</span></li>`).join('')}</ul>` : ''}
-  <h3 style="margin:22px 0 8px">Il faut</h3>${Object.keys(q).map(i => `<div class="deux"><span>${esc(ING[i].n)}</span><b>${fmtQte(i, q[i])}</b></div>`).join('')}
-  ${d.rec.length ? `<h3 style="margin-top:26px">La recette</h3><ol>${d.rec.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : ''}`); $('#dlg').scrollTop = 0;
+  ${j.adapte.length ? `<ul class="grp">${j.adapte.map(x => `<li><div><b>${esc(x.p.n)}</b> : <span class="g">${esc(x.txt)}</span></div></li>`).join('')}</ul>` : ''}
+  <h2 style="margin-top:26px">Il faut</h2><div class="grp">${Object.keys(q).map(i => `<div><div>${esc(ING[i].n)}</div><b>${fmtQte(i, q[i])}</b></div>`).join('')}</div>
+  ${d.rec.length ? `<h2 style="margin-top:26px">La recette</h2><ol>${d.rec.map(r => `<li>${esc(r)}</li>`).join('')}</ol>` : ''}
+  <h2 style="margin-top:26px">Votre photo</h2><p class="g pt">Elle remplace le dessin partout. De dessus, à la lumière du jour, c’est le plus beau.</p><input type="file" id="ph" accept="image/*" data-id="${esc(id)}" data-c="${c}" hidden><button class="plein" data-a="photo">${photo(id) ? 'Changer la photo' : 'Ajouter une photo'}</button>${photo(id) ? `<button class="l" style="width:100%" data-a="otephoto" data-id="${esc(id)}" data-c="${c}">Revenir au dessin</button>` : ''}`); $('#dlg').scrollTop = 0;
 }
 function dRegler(c) {
-  const k = contexte(c), h = ouvrir(titreC(c), `<h3>Qui est là ?</h3><ul class="rg" style="margin-top:6px">${gens().map(p => `<li>${tete(p)}<div><label class="c"><span style="flex:1">${esc(p.n)}</span><input type="checkbox" data-a="la" data-c="${c}" data-p="${esc(p.id)}" ${estLa(p,c) ? 'checked' : ''}></label></div></li>`).join('')}
+  const k = contexte(c), h = ouvrir(titreC(c), `<ul class="grp">${gens().map(p => `<li>${tete(p)}<div><label class="c" style="min-height:34px"><span>${esc(p.n)}</span><input type="checkbox" data-a="la" data-c="${c}" data-p="${esc(p.id)}" ${estLa(p,c) ? 'checked' : ''}></label></div></li>`).join('')}
   <li><div>Invités en plus<br><span class="g pt">Demande-leur leurs allergies</span></div><span class="li fx" style="align-items:center"><button data-a="inv" data-c="${c}" data-v="-1" aria-label="Un invité de moins">−</button><b>${k.g}</b><button data-a="inv" data-c="${c}" data-v="1" aria-label="Un invité de plus">+</button></span></li></ul>
-  <h3 style="margin:24px 0 10px">Ce repas, c’est plutôt</h3><div class="li">${Object.entries(CTX).map(([v,t]) => `<button data-a="ctx" data-c="${c}" data-v="${v}" aria-pressed="${!k.off && k.ctx === v}">${t}</button>`).join('')}<button data-a="off" data-c="${c}" aria-pressed="${k.off}">On ne mange pas ici</button></div>
+  <h3 style="margin:26px 0 12px">Ce repas, c’est plutôt</h3><div class="li">${Object.entries(CTX).map(([v,t]) => `<button data-a="ctx" data-c="${c}" data-v="${v}" aria-pressed="${!k.off && k.ctx === v}">${t}</button>`).join('')}<button data-a="off" data-c="${c}" aria-pressed="${k.off}">On ne mange pas ici</button></div>
   ${actif(c) ? `<button class="plein" data-a="choisir" data-c="${c}" style="margin-top:24px">Choisir le plat moi-même</button>` : ''}`); $('#dlg').scrollTop = h;
 }
 function dChoisir(c, cat = 'plat') {
   const L = classer(c, cat), actuel = (lire('m:'+c)||{})[{plat:'d',ent:'e',des:'s'}[cat]];
-  const li = x => { const bad = x.j.ko[0], y = x.j.refus[0] || x.j.contre[0]; return `<li>${assietteSVG(x.d).replace('<svg','<svg style="width:52px;flex:none"')}<div><b>${esc(x.d.n)}</b><br><span class="g pt">${bad ? 'Interdit pour ' + esc(bad.p.n + ' : ' + bad.quoi[0]) : y ? 'Bof pour ' + esc(noms([...x.j.refus, ...x.j.contre].map(z => z.p))) : x.j.fans.length ? 'Adoré par ' + esc(noms(x.j.fans)) : 'Va à tout le monde'}</span></div>${bad ? '' : `<button data-a="prendre" data-c="${c}" data-cat="${cat}" data-id="${esc(x.d.id)}" ${x.d.id === actuel ? 'disabled' : ''}>${x.d.id === actuel ? 'Prévu' : 'Prendre'}</button>`}</li>`; };
+  const li = x => { const bad = x.j.ko[0], y = x.j.refus[0] || x.j.contre[0]; return `<li>${vignette(x.d)}<div><b class="se">${esc(x.d.n)}</b><br><span class="g pt">${bad ? 'Interdit pour ' + esc(bad.p.n + ' : ' + bad.quoi[0]) : y ? 'Bof pour ' + esc(noms([...x.j.refus, ...x.j.contre].map(z => z.p))) : x.j.fans.length ? 'Adoré par ' + esc(noms(x.j.fans)) : 'Va à tout le monde'}</span></div>${bad ? '' : `<button data-a="prendre" data-c="${c}" data-cat="${cat}" data-id="${esc(x.d.id)}" ${x.d.id === actuel ? 'disabled' : ''}>${x.d.id === actuel ? 'Prévu' : 'Prendre'}</button>`}</li>`; };
   const res = () => { const f = norm($('#qp').value); $('#rp').innerHTML = (f ? L.filter(x => norm(x.d.n).includes(f)) : L.filter(x => !x.j.ko.length).slice(0,8)).map(li).join('') || '<li>Aucun plat à ce nom.</li>'; };
   ouvrir('Choisir', `${besoin(c,'des') ? `<div class="li" style="margin-bottom:12px">${[['ent','Entrée'],['plat','Plat'],['des','Dessert']].filter(x => besoin(c,x[0])).map(([v,t]) => `<button data-a="cat" data-c="${c}" data-v="${v}" aria-pressed="${cat === v}">${t}</button>`).join('')}</div>` : ''}
-  <input id="qp" type="search" aria-label="Chercher un plat" placeholder="Chercher un plat" autocomplete="off"><ul class="rg" id="rp" style="margin-top:12px"></ul>`);
+  <input id="qp" type="search" aria-label="Chercher un plat" placeholder="Chercher un plat" autocomplete="off"><ul class="grp" id="rp" style="margin-top:12px"></ul>`);
   $('#qp').oninput = res; res(); $('#dlg').scrollTop = 0;
 }
 
@@ -229,15 +234,15 @@ const optZ = z => `<option value="m" ${z === 'm' ? 'selected' : ''}>Midi</option
 function dRdv(id) {
   const e = id ? lire('e:'+id) : null, dim = decale(auj(), (6 - jourSem(auj())) || 7), de = e ? e.de : dim+'m', a = e ? e.a : decale(dim,2)+'m';
   brouillon = {id: id || idAlea(), sej: e ? e.de !== e.a : false, inv: e ? [...e.inv] : gens().map(p => p.id)};
-  ouvrir(e ? nomRdv(e) : 'Prévoir', `<form data-f="rdv"><div class="deux2">${[['0','Un repas'],['1','Un séjour']].map(([v,t]) => `<button type="button" data-a="sej" data-v="${v}">${t}</button>`).join('')}</div>
+  ouvrir(e ? nomRdv(e) : 'Prévoir', `<form data-f="rdv"><div class="seg">${[['0','Un repas'],['1','Un séjour']].map(([v,t]) => `<button type="button" data-a="sej" data-v="${v}">${t}</button>`).join('')}</div>
   <label class="b" for="en">Nom <span class="g" style="font-weight:400">(facultatif)</span></label><input id="en" maxlength="40" placeholder="Dimanche chez Mamie" autocomplete="off" value="${esc(e ? e.n : '')}">
   <label class="b" for="ed" id="ld">Quand ?</label><div class="ligne2"><input type="date" id="ed" required value="${de.slice(0,10)}"><select id="ez" aria-label="Midi ou soir">${optZ(de[10])}</select></div>
   <div id="fin"><label class="b" for="fd">Dernier repas</label><div class="ligne2"><input type="date" id="fd" value="${a.slice(0,10)}"><select id="fz" aria-label="Midi ou soir, dernier repas">${optZ(a[10])}</select></div></div>
   <span class="b">Qui est invité ?</span><div class="li">${gens().map(p => `<button type="button" data-a="puce" data-l="inv" data-v="${esc(p.id)}" aria-pressed="${brouillon.inv.includes(p.id)}">${esc(p.n)}</button>`).join('')}</div>
-  <label class="c" id="lf" style="margin-top:18px"><input type="checkbox" id="ef" ${e && e.fete ? 'checked' : ''}><b>C’est une fête</b></label><p id="er" class="g"></p>
+  <div class="grp" id="lf" style="margin-top:20px"><label class="c"><span>C’est une fête</span><input type="checkbox" id="ef" ${e && e.fete ? 'checked' : ''}></label></div><p id="er" class="g"></p>
   <button class="p plein">${e ? 'Enregistrer' : 'Faire le menu'}</button>${e ? '<button type="button" class="l" data-a="supprrdv" style="width:100%">Annuler ce rendez-vous</button>' : ''}</form>`); modeSej(); $('#dlg').scrollTop = 0;
 }
-const modeSej = () => { const s = brouillon.sej; document.querySelectorAll('[data-a=sej]').forEach(b => { const on = (b.dataset.v === '1') === s; b.setAttribute('aria-pressed', on); b.style.background = on ? 'var(--ink)' : 'var(--doux)'; }); $('#fin').hidden = !s; $('#lf').hidden = s; $('#ld').textContent = s ? 'Premier repas' : 'Quand ?'; };
+const modeSej = () => { const s = brouillon.sej; document.querySelectorAll('[data-a=sej]').forEach(b => { const on = (b.dataset.v === '1') === s; b.setAttribute('aria-pressed', on); }); $('#fin').hidden = !s; $('#lf').hidden = s; $('#ld').textContent = s ? 'Premier repas' : 'Quand ?'; };
 function dVenue(id) {
   const e = rdvs().find(x => x.id === id); if (!e) return fermer();
   const h = ouvrir('Qui vient ?', `<p class="g">${esc(nomRdv(e))}. ${quand(e)}. Sans réponse, on compte la personne présente.</p>${gens().filter(p => e.inv.includes(p.id)).map(p => { const q = reponse(e,p); return `<div class="bl"><div class="li e"><span class="li" style="align-items:center">${tete(p)}<b>${esc(p.n)}</b></span><span class="g pt">${p.ici ? 'Habite là' : q ? (q.v === 'partie' ? court(q.de) + ' au ' + court(q.a) : '') : 'Pas encore répondu'}</span></div>${repBtn(e,p)}</div>`; }).join('')}<button class="plein" data-a="rdv" data-e="${esc(id)}">Modifier les dates ou les invités</button>`); $('#dlg').scrollTop = h;
@@ -254,10 +259,10 @@ function dPersonne(id) {
   brouillon = id ? structuredClone(lire('p:'+id)) : {id:idAlea(), n:'', age:'adulte', re:[], al:[], sem:[...RYTHMES.jamais[1]], col:Math.max(-1, ...gens().map(p => p.col||0))+1, o:Date.now()};
   const p = brouillon, puce = (l, o) => Object.entries(o).map(([k,t]) => `<button type="button" data-a="puce" data-l="${l}" data-v="${k}" aria-pressed="${p[l].includes(k)}">${t}</button>`).join('');
   ouvrir(id ? p.n : seul ? 'Toi d’abord' : 'Qui d’autre ?', `<form data-f="personne"><label class="b" for="pn" style="margin-top:6px">Prénom</label><input id="pn" required maxlength="24" autocomplete="off" value="${esc(p.n)}">
-  <div class="li" style="margin-top:14px">${[['adulte','Adulte'],['enfant','Enfant'],['senior','Grand-parent']].map(([v,t]) => `<button type="button" data-a="age" data-v="${v}" aria-pressed="${p.age === v}">${t}</button>`).join('')}</div>
-  <details ${p.al.length || p.re.length ? 'open' : ''} style="margin-top:14px"><summary>Allergie ou régime</summary><div class="li">${puce('al', ALLERG)}</div><span class="b">Régime</span><div class="li">${puce('re', REGIMES)}</div></details>
-  <details><summary>Autres réglages</summary><label class="c"><input type="checkbox" id="pi" ${p.ici ? 'checked' : ''}><span><b>Habite là où on mange</b><br><span class="g pt">On ne lui demande pas s’il ou elle vient</span></span></label><label class="c"><input type="checkbox" id="ps" ${p.simple ? 'checked' : ''}><span><b>Affichage simple</b><br><span class="g pt">Texte plus grand, moins de boutons</span></span></label>
-  ${quotidien() ? `<span class="b">Mange ici au quotidien</span><div class="li">${Object.entries(RYTHMES).map(([k,[t]]) => `<button type="button" data-a="rythme" data-v="${k}">${t}</button>`).join('')}</div><div class="sg" id="sg"></div>` : ''}</details>
+  <div class="seg">${[['adulte','Adulte'],['enfant','Enfant'],['senior','Grand-parent']].map(([v,t]) => `<button type="button" data-a="age" data-v="${v}" aria-pressed="${p.age === v}">${t}</button>`).join('')}</div>
+  <div class="grp" style="margin-top:18px"><details ${p.al.length || p.re.length ? 'open' : ''}><summary>Allergie ou régime</summary><div class="li">${puce('al', ALLERG)}</div><span class="b">Régime</span><div class="li">${puce('re', REGIMES)}</div></details>
+  <details><summary>Autres réglages</summary><label class="c"><span>Habite là où on mange<br><span class="g pt">Pas besoin de dire si on vient</span></span><input type="checkbox" id="pi" ${p.ici ? 'checked' : ''}></label><label class="c"><span>Affichage simple<br><span class="g pt">Texte plus grand, moins de boutons</span></span><input type="checkbox" id="ps" ${p.simple ? 'checked' : ''}></label>
+  ${quotidien() ? `<span class="b">Mange ici au quotidien</span><div class="li">${Object.entries(RYTHMES).map(([k,[t]]) => `<button type="button" data-a="rythme" data-v="${k}">${t}</button>`).join('')}</div><div class="sg" id="sg"></div>` : ''}</details></div>
   <button class="p plein">Enregistrer</button>${id ? '<button type="button" class="l" data-a="suppr" style="width:100%">Retirer de la famille</button>' : ''}</form>`);
   if (quotidien()) grille(); $('#dlg').scrollTop = 0; if (!id) $('#pn').focus();
 }
@@ -271,12 +276,12 @@ function dMaison(k, envie) {
   <label class="b" for="mi">Ingrédients</label><select id="mi"><option value="">Ajouter…</option>${Object.values(ING).sort((a,b) => a.n.localeCompare(b.n,'fr')).map(i => `<option value="${i.id}">${esc(i.n)}</option>`).join('')}</select><div id="ml"></div>
   <label class="b" for="mt">Temps total</label><select id="mt">${[15,25,40,60,90,150].map(m => `<option value="${m}">${duree(m)}</option>`).join('')}</select>
   <span class="b">Contient aussi ces allergènes</span><div class="li">${Object.entries(ALLERG).map(([a,t]) => `<button type="button" data-a="puce" data-l="x" data-v="${a}" aria-pressed="${p.x.includes(a)}">${t}</button>`).join('')}</div>
-  <label class="c" style="margin-top:14px"><input type="checkbox" id="mm" ${p.m ? 'checked' : ''}>Facile à mâcher</label><label class="c"><input type="checkbox" id="mf" ${p.f ? 'checked' : ''}>Plat de fête</label>
+  <label class="c" style="margin-top:14px"><span>Facile à mâcher</span><input type="checkbox" id="mm" ${p.m ? 'checked' : ''}></label><label class="c"><span>Plat de fête</span><input type="checkbox" id="mf" ${p.f ? 'checked' : ''}></label>
   <label class="b" for="mr">Recette ou astuce</label><textarea id="mr" rows="4" maxlength="1500">${esc(p.rec)}</textarea>
   <button class="p plein">Enregistrer</button>${k ? '<button type="button" class="l" data-a="supprmaison" style="width:100%">Supprimer</button>' : ''}</form>`);
   $('#mt').value = p.min; $('#mi').onchange = e => { const i = e.target.value; if (i && !p.ing.some(x => x.id === i)) p.ing.push({id:i, q:ING[i].u === 'pc' ? 1 : 100}); e.target.value = ''; ingr(); }; ingr(); $('#dlg').scrollTop = 0;
 }
-const ingr = () => { $('#ml').innerHTML = brouillon.ing.length ? '<p class="g pt" style="margin-top:10px">Quantité pour un adulte</p>' + brouillon.ing.map((i,n) => `<div class="deux" style="grid-template-columns:1fr 96px 28px auto;align-items:center"><span>${esc(ING[i.id].n)}</span><input type="number" id="q${n}" data-n="${n}" min="0.05" step="any" value="${+i.q}" aria-label="Quantité de ${esc(ING[i.id].n)}"><span>${ING[i.id].u === 'pc' ? '' : ING[i.id].u}</span><button type="button" class="l" data-a="oteing" data-v="${n}">Ôter</button></div>`).join('') : ''; };
+const ingr = () => { $('#ml').innerHTML = brouillon.ing.length ? '<p class="g pt" style="margin-top:10px">Quantité pour un adulte</p>' + brouillon.ing.map((i,n) => `<div style="display:grid;gap:8px;margin-top:8px;grid-template-columns:1fr 92px 24px auto;align-items:center"><span>${esc(ING[i.id].n)}</span><input type="number" id="q${n}" data-n="${n}" min="0.05" step="any" value="${+i.q}" aria-label="Quantité de ${esc(ING[i.id].n)}"><span>${ING[i.id].u === 'pc' ? '' : ING[i.id].u}</span><button type="button" class="l" data-a="oteing" data-v="${n}">Ôter</button></div>`).join('') : ''; };
 document.addEventListener('input', e => {
   if (e.target.id === 'cherche') { filtre = e.target.value; $('#lg').innerHTML = listeGouts(); }
   if (e.target.dataset.n !== undefined && brouillon?.ing) brouillon.ing[e.target.dataset.n].q = Math.max(+e.target.value || 0, .05);
@@ -304,6 +309,8 @@ const fk = (c, x) => ['k:'+c, {...(lire('k:'+c)||{}), ...x}];
 const A = {
   vue: b => { vue = b.v; serie = null; filtre = ''; $('#toast').hidden = true; rendre(); scrollTo(0,0); },
   aller: b => { sel = b.v; rendre(); scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); },
+  carte: b => dCarte(b.e), copcarte: b => { const e = rdvs().find(x => x.id === b.e); copier([nomRdv(e), quand(e), '', ...creneauxRdv(e).filter(actif).map(c => { const m = lire('m:'+c)||{}; return titreC(c) + ' : ' + (m.r ? menuTxt(c) : [m.e,m.d,m.s].map(plat).filter(Boolean).map(d => d.n).join(', ')); })].join('\n'), 'Carte copiée'); },
+  photo: () => $('#ph').click(), otephoto: b => { changer([['f:'+b.id, null]], 'Dessin remis'); dFiche(b.c, b.id); },
   rdv: b => dRdv(b.e), venue: b => dVenue(b.e), regler: b => dRegler(b.c),
   sej: b => { brouillon.sej = b.v === '1'; if (brouillon.sej && $('#fd').value <= $('#ed').value && $('#ed').value) $('#fd').value = decale($('#ed').value, 2); modeSej(); },
   supprrdv: () => { fermer(); changer([['e:'+brouillon.id, null]], 'Rendez-vous annulé'); },
@@ -340,6 +347,19 @@ const A = {
   delier: () => { lien = null; rev = 0; etat = ''; loc.set('lien', null); try { history.replaceState(null, '', location.pathname); } catch {} rendre(); toast('Ce téléphone est détaché. Les repas restent dessus.'); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset, b); });
+/* Photo d'un plat : réduite à 640 px et à moins de 45 000 caractères, pour voyager avec le reste. */
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'ph' || !e.target.files[0]) return;
+  const {id, c} = e.target.dataset, u = URL.createObjectURL(e.target.files[0]);
+  try {
+    if (!photo(id) && cles('f:').length >= 40) throw 'Quarante photos maximum';
+    const im = new Image(); im.src = u; await im.decode().catch(() => { throw 'Ce format de photo ne passe pas'; });
+    let d = ''; for (const [t,q] of [[640,.72],[640,.58],[560,.5],[480,.45],[400,.4]]) { const k = Math.min(1, t/Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth*k); cv.height = Math.round(im.naturalHeight*k); const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,cv.width,cv.height); x.drawImage(im,0,0,cv.width,cv.height); d = cv.toDataURL('image/jpeg', q); if (d.length < 45000) break; }
+    if (d.length >= 45000) throw 'Cette photo est trop lourde';
+    changer([['f:'+id, d]], 'Belle photo'); if (loc.plein) { A.annuler(); throw 'La mémoire du téléphone est pleine'; } dFiche(c, id);
+  } catch (x) { fermer(); toast(typeof x === 'string' ? x : 'La photo n’a pas pu être ajoutée'); }
+  URL.revokeObjectURL(u);
+});
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target.dataset.f;
   if (f === 'achat') { const n = $('#achat').value.trim(); if (n) { changer([['a:'+idAlea(), {n}]], '', true); $('#achat').focus(); } }
