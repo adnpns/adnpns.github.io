@@ -15,6 +15,7 @@ const PART = {adulte:1, enfant:.6, senior:.8};
 
 /* État : une seule table clé -> {v, t}. t = date de modification, la plus récente gagne.
    p:id personne · g:id:aliment goût · r:créneau:id présence · m:créneau menu
+   e:id rendez-vous (repas ou séjour) · q:rendez-vous:personne réponse · i:id plat souhaité
    k:créneau contexte · c:aliment coché · a:id achat ajouté · x:id plat maison */
 let S = {};
 const lire = k => S[k] ? S[k].v : null;
@@ -23,16 +24,35 @@ const cles = pre => Object.keys(S).filter(k => k.startsWith(pre) && S[k].v !== n
 const isoJour = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 const dateDe = c => { const [a,m,j] = c.slice(0,10).split('-').map(Number); return new Date(a, m-1, j, 12); };
 const decale = (c, n) => { const d = dateDe(c); d.setDate(d.getDate()+n); return isoJour(d); };
+/* Se prépare la veille / se cuisine à la minute, donc mal adapté à une grande tablée / cher */
+const VEILLE = new Set('hachis blanquette bourgui potaufeu boulettes bolo chili curry basquaise couscous petitsale rotiporc endives farcies quiche tartiflette parmpoisson soupepot soupelegumes soupecar ratatouille dahl lasagnev lasagneb gratinpates moussaka tajine pouleriz taboule croquelegume minestrone saladelentille currylegumes brandade gratincourg gratinchou mousse compote charlotte crumble tartepomme veloute'.split(' '));
+const MINUTE = new Set('steakhv burger croque galette omelette escalope stjacques risotto wok pizza rizcant gnocchis carbo patesaumon moules saumonriz cabilla'.split(' '));
+const CHER = new Set('stjacques gigot rotiboeuf encroute canardsar dindemarron paella'.split(' '));
+const LOURD = new Set(['boeuf','porc','agneau','veau','fromage']);
+const GOUTS = [[1,'J’adore'],[0,'Ça va'],[-1,'Bof'],[-2,'Jamais']];
+/* Les 20 premières cartes : ce qui divise le plus. */
+const CARTES = 'champignon blanquette saumon epinard curry aubergine raclette crevette choufleur hachis chevre endive couscous courgette betterave quiche lentille poivron burger dahl'.split(' ');
 const jourSem = c => (dateDe(c).getDay()+6) % 7;
 const estSoir = c => c[10] === 's';
 const creneaux = (n, debut = isoJour(new Date())) => Array.from({length:n}, (_,i) => decale(debut,i)).flatMap(j => [j+'m', j+'s']);
 
 const gens = () => cles('p:').map(k => lire(k)).sort((a,b) => (a.o||0)-(b.o||0) || (a.id < b.id ? -1 : 1));
-const estLa = (p, c) => { const r = lire('r:'+c+':'+p.id); return r === null ? !!(p.sem||[])[jourSem(c)*2 + (estSoir(c)?1:0)] : r; };
+const rdvs = () => cles('e:').map(k => ({...lire(k), id:k.slice(2)})).filter(e => e.a >= isoJour(new Date())).sort((a,b) => a.de < b.de ? -1 : 1);
+const rdvDe = c => rdvs().find(e => e.de <= c && c <= e.a);
+const quotidien = () => !!lire('s:quotidien');
+const reponse = (e, p) => lire('q:'+e.id+':'+p.id);
+const creneauxRdv = e => { const L = []; for (let j = e.de.slice(0,10); j <= e.a.slice(0,10) && L.length < 64; j = decale(j,1)) for (const z of 'ms') if (j+z >= e.de && j+z <= e.a) L.push(j+z); return L.filter(c => c >= isoJour(new Date())); };
+/* Tous les repas à prévoir : les rendez-vous, plus les deux semaines à venir si on planifie tous les jours. */
+const prevus = () => [...new Set([...rdvs().flatMap(creneauxRdv), ...(quotidien() ? creneaux(14) : [])])].sort();
+function estLa(p, c) {
+  const r = lire('r:'+c+':'+p.id); if (r !== null) return r;
+  if (rdvs().some(e => { if (c < e.de || c > e.a || !(e.inv||[]).includes(p.id)) return false; const q = reponse(e, p); return !q || q.v === 'oui' || q.v === 'partie' && q.de <= c && c <= q.a; })) return true;
+  return quotidien() && !!(p.sem||[])[jourSem(c)*2 + (estSoir(c)?1:0)];
+}
 const presents = c => gens().filter(p => estLa(p, c));
 function contexte(c) {
   const k = lire('k:'+c) || {}, md = c.slice(5);
-  const auto = ['12-24s','12-25m','12-31s','01-01m'].includes(md) ? 'fete' : jourSem(c) === 6 && !estSoir(c) ? 'temps' : jourSem(c) === 5 ? 'temps' : 'normal';
+  const e = rdvDe(c), auto = e && e.fete ? 'fete' : ['12-24s','12-25m','12-31s','01-01m'].includes(md) ? 'fete' : jourSem(c) === 6 && !estSoir(c) ? 'temps' : jourSem(c) === 5 && estSoir(c) ? 'temps' : 'normal';
   return {ctx: k.ctx || auto, g: k.g || 0, off: !!k.off};
 }
 const actif = c => { const k = contexte(c); return !k.off && (presents(c).length > 0 || k.g > 0); };
@@ -46,7 +66,7 @@ const plat = id => PLATS[id] || (id && id.startsWith('x:') && lire(id) ? platMai
 
 /* Comment une personne mange ce plat : interdit, version adaptée, morceaux mis de côté, avis. */
 function assiette(d, p) {
-  const a = {ko:[], sans:[], variante:false, contre:[], aime:0};
+  const a = {ko:[], sans:[], variante:false, contre:[], refus:[], aime:0};
   const tout = [...d.ing, ...(d.v ? d.v.ing : [])];
   for (const t of p.al || []) {
     const i = tout.find(i => ING[i.id].t.includes(t));
@@ -67,19 +87,19 @@ function assiette(d, p) {
     if (a.sans.includes(i.id)) continue;
     const g = gout(p.id, i.id);
     if (g > 0) a.aime += 1.5;
-    if (g < 0) i.opt ? a.sans.push(i.id) : a.contre.push(ING[i.id].n.toLowerCase());
+    if (g < 0) i.opt ? a.sans.push(i.id) : (g < -1 ? a.refus : a.contre).push(ING[i.id].n.toLowerCase());
   }
   const g = gout(p.id, d.id);
   if (g > 0) a.aime += 5;
-  if (g < 0) a.contre.push('ce plat');
-  a.note = Math.min(a.aime, 7) - a.contre.length*9 - a.sans.length;
+  if (g < 0) (g < -1 ? a.refus : a.contre).push('ce plat');
+  a.note = Math.min(a.aime, 7) - Math.min(a.contre.length, 3)*2.5 - a.refus.length*16 - a.sans.length*.5;
   return a;
 }
 function juger(d, qui) {
-  const r = {ko:[], contre:[], adapte:[], fans:[], note:0};
+  const r = {ko:[], refus:[], contre:[], adapte:[], fans:[], note:0};
   if (!qui.length) return r;
   const ns = qui.map(p => { const a = assiette(d, p);
-    if (a.ko.length) r.ko.push({p, quoi:a.ko}); else if (a.contre.length) r.contre.push({p, quoi:a.contre});
+    if (a.ko.length) r.ko.push({p, quoi:a.ko}); else if (a.refus.length) r.refus.push({p, quoi:a.refus}); else if (a.contre.length) r.contre.push({p, quoi:a.contre});
     if (a.variante) r.adapte.push({p, txt:d.v.n.toLowerCase()});
     const s = a.sans.filter(i => !(a.variante && ING[i].t.some(t => ['via','poi','cru'].includes(t))));
     if (s.length) r.adapte.push({p, txt:'sans ' + s.map(i => ING[i].n.toLowerCase()).join(', sans ')});
@@ -96,7 +116,10 @@ const estCours = d => d.fam === 'ent' || d.fam === 'des';
 function classer(c, cat = 'plat') {
   const qui = presents(c), {ctx} = contexte(c), mois = +c.slice(5,7), saison = mois >= 5 && mois <= 9 ? 'e' : 'h';
   const champ = {plat:'d', ent:'e', des:'s'}[cat];
-  const autres = cles('m:').map(k => ({c:k.slice(2), d:lire(k)[champ]})).filter(o => o.d && o.c !== c && Math.abs(ecart(o.c, c)) <= 40);
+  const autres = cles('m:').map(k => ({c:k.slice(2), d:lire(k)[champ]})).filter(o => o.d && o.c !== c && Math.abs(ecart(o.c, c)) <= 40 && (o.c < isoJour(new Date()) || actif(o.c)));
+  // Équité : qui a déjà eu un « bof » dans les repas voisins passe en priorité.
+  const lese = {}; if (cat === 'plat') for (const o of autres) if (Math.abs(ecart(o.c, c)) <= 4) { const f = plat(o.d); if (f) for (const p of qui) if (estLa(p, o.c) && assiette(f, p).contre.length) lese[p.id] = (lese[p.id]||0) + 1; }
+  const nb = qui.length + contexte(c).g, avant = autres.find(o => ecart(c, o.c) === 1), fAvant = avant && plat(avant.d);
   const graine = lire('s:graine') || '';
   return Object.values(tousPlats()).filter(d => cat === 'plat' ? !estCours(d) : d.fam === cat).map(d => {
     const j = juger(d, qui); let n = j.note;
@@ -106,11 +129,18 @@ function classer(c, cat = 'plat') {
       if (o.d === d.id) n -= e <= 16 ? 14 : 5;
       else if (cat === 'plat' && e <= 3) { const f = plat(o.d); if (f && f.fam === d.fam) n -= 5 - e; }
     }
+    n -= j.refus.length*14;
+    for (const x of j.contre) n -= (lese[x.p.id]||0)*4;
     if (cat === 'plat') {
+      if (nb >= 6) n += VEILLE.has(d.id) ? 2 : 0;
+      if (nb >= 7 && MINUTE.has(d.id)) n -= 9;
+      if (CHER.has(d.id)) n -= ctx === 'fete' ? -4 : ctx === 'temps' ? 3 : 10;
+      if (d.id === 'raclette' && nb < 3) n -= 8;
+      if (fAvant && LOURD.has(fAvant.fam)) n += LOURD.has(d.fam) ? -2 : ['legumes','poisson'].includes(d.fam) ? 2 : 0;
       if (ctx === 'presse') n -= Math.max(0, d.min-25)*.6;
-      if (ctx === 'normal') n -= Math.max(0, d.min-50)*.4;
+      if (ctx === 'normal') n -= Math.max(0, d.min - (VEILLE.has(d.id) ? 60 : 42))*.3;
       if (ctx === 'temps') n += d.min > 45 ? 3 : 0;
-      if (ctx === 'fete') n += d.rep.includes('f') ? 6 : -6;
+      if (ctx === 'fete') n += d.rep.includes('f') ? 8 : -8;
       if (estSoir(c) && ctx !== 'fete') n += d.rep.includes('l') ? 2 : -1;
       if (d.maison) n += 1.5;
     } else if (ctx === 'fete') n += d.rep.includes('f') ? 4 : 0;
@@ -122,27 +152,30 @@ const besoin = (c, cat) => cat === 'plat' || ['fete', ...(cat === 'des' ? ['temp
 
 /* Complète les repas vides et remplace ceux qui ne vont plus. Rend les changements [clé, valeur]. */
 function ajuster(poser, raison) {
-  const change = [], auj = isoJour(new Date());
-  for (const c of creneaux(14, auj)) {
+  const change = [];
+  for (const c of prevus()) {
     if (!actif(c)) continue;
     const qui = presents(c), avant = lire('m:'+c), m = {...(avant || {})};
     let touche = false;
     for (const [cat, ch] of [['plat','d'],['ent','e'],['des','s']]) {
       if (!besoin(c, cat)) { if (m[ch] && !(m.man||'').includes(ch)) { delete m[ch]; touche = true; } continue; }
+      if (cat === 'plat' && m.r) { const s = lire('m:'+m.r); if (!s || s.d !== m.d || !actif(m.r)) { delete m.r; delete m.d; touche = true; } }
       const d = plat(m[ch]);
       if (d && (m.man||'').includes(ch)) continue;
       if (d) {
         const j = juger(d, qui), {ctx} = contexte(c);
-        const lent = cat === 'plat' && (ctx === 'presse' && d.min > 30 || ctx === 'normal' && d.min > 75);
+        const lent = cat === 'plat' && (ctx === 'presse' && d.min > 30 || ctx === 'normal' && d.min > (VEILLE.has(d.id) ? 125 : 75));
         const feteKo = cat === 'plat' && ctx === 'fete' && !d.rep.includes('f');
-        if (!j.ko.length && !j.contre.length && !lent && !feteKo) continue;
+        const tropBof = j.contre.length > qui.length/2;
+        if (!j.ko.length && !j.refus.length && !tropBof && !(lent && !m.r) && !feteKo) continue;
         const b = possibles(c, cat)[0];
-        if (!j.ko.length && (!b || b.d.id === d.id || b.j.contre.length >= j.contre.length && !lent && !feteKo)) continue;
-        const pb = j.ko[0] || j.contre[0];
+        if (!j.ko.length && (!b || b.d.id === d.id || b.j.refus.length*20 + b.j.contre.length >= j.refus.length*20 + j.contre.length && !lent && !feteKo)) continue;
+        const pb = j.ko[0] || j.refus[0] || j.contre[0]; if (cat === 'plat') delete m.r;
         if (cat === 'plat') m.why = d.n + (pb ? ' ne convenait pas à ' + pb.p.n + ' : ' + pb.quoi[0] : lent ? ' était trop long à préparer' : ' était trop simple pour une fête');
         if (b) m[ch] = b.d.id; else delete m[ch];
         touche = true; continue;
       }
+      if (cat === 'plat') { const r = restes(c, qui); if (r) { m.d = r.d; m.r = r.c; delete m.why; touche = true; continue; } }
       const b = possibles(c, cat)[0];
       if (b) { m[ch] = b.d.id; if (cat === 'plat') delete m.why; touche = true; }
       else if (m[ch]) { delete m[ch]; touche = true; }
@@ -151,6 +184,14 @@ function ajuster(poser, raison) {
   }
   return change;
 }
+
+/* Un midi ordinaire peut finir le plat de la veille au soir : on cuisine alors pour deux repas. */
+function restes(c, qui) {
+  const s = decale(c, -1) + 's', o = lire('m:'+s);
+  if (estSoir(c) || contexte(c).ctx !== 'normal' || !o || o.r || s < isoJour(new Date()) || !actif(s) || !VEILLE.has(o.d) || hasard('restes' + c) > .55) return null;
+  const j = juger(plat(o.d), qui); return j.ko.length || j.refus.length || j.contre.length > qui.length/3 ? null : {c:s, d:o.d};
+}
+const suiteDe = c => prevus().find(x => (lire('m:'+x)||{}).r === c && actif(x));
 
 /* Quantités d'un plat pour un créneau : chacun selon son âge et ce qu'il mange vraiment. */
 function quantites(d, c) {
@@ -167,9 +208,9 @@ function fmtQte(id, q) {
   const r = q < 100 ? Math.ceil(q/10)*10 : Math.ceil(q/50)*50, gd = u === 'ml' ? 'L' : 'kg';
   return r >= 1000 ? String(Math.round(r/100)/10).replace('.', ',') + ' ' + gd : r + ' ' + u;
 }
-function courses(nb) {
+function courses(liste) {
   const L = {};
-  for (const c of creneaux(nb)) { if (!actif(c)) continue;
+  for (const c of liste) { if (!actif(c)) continue;
     const m = lire('m:'+c) || {};
     for (const id of [m.e, m.d, m.s]) { const d = plat(id); if (!d) continue;
       const cle = c + '|' + id, q = quantites(d, c);
