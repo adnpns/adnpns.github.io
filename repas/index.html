@@ -13,5 +13,12 @@
 <nav id="nav" aria-label="Rubriques"></nav>
 <div id="toast" role="status" hidden></div>
 <dialog id="dlg" aria-label="Détail"></dialog>
+<script>
+/* Avant tout le reste : un message clair si le téléphone est trop ancien ou si l'app ne démarre pas. */
+function secours(t) { document.getElementById('page').innerHTML = '<div style="padding:60px 0"><h1>Petit souci</h1><p>' + t + '</p><button onclick="location.reload()">Recharger</button></div>'; }
+var vieux = !window.HTMLDialogElement || !window.structuredClone || ![].at;
+window.demarre = false;
+window.addEventListener('load', function () { if (vieux) secours('Ce téléphone a besoin d’une mise à jour pour ouvrir l’app. Sur iPhone : Réglages, Général, Mise à jour logicielle.'); else if (!window.demarre) secours('L’app n’a pas pu s’ouvrir. Vérifie ta connexion puis recharge.'); });
+</script>
 <script src="plats.js"></script><script src="moteur.js"></script><script src="dessins.js"></script><script src="app.js"></script>
 </body></html>

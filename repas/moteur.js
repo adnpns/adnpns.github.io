@@ -64,6 +64,30 @@ function platMaison(k) {
 }
 const plat = id => PLATS[id] || (id && id.startsWith('x:') && lire(id) ? platMaison(id) : null);
 
+/* Contrôle de chaque donnée lue (téléphone, sauvegarde, autre membre). Rend undefined si elle est inutilisable. */
+const CRENEAU = /^\d{4}-(0\d|1[0-2])-([0-2]\d|3[01])[ms]$/;
+function propre(k, v) {
+  if (typeof k !== 'string' || !/^[a-z]:[\w:-]{1,110}$/.test(k)) return undefined;
+  if (v === null) return null;
+  const o = typeof v === 'object' && !Array.isArray(v), t = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', L = x => Array.isArray(x) ? x : [], id = k.slice(2);
+  switch (k[0]) {
+    case 'p': return o && t(v.n,24) ? {...v, id, n:t(v.n,24), age:PART[v.age] ? v.age : 'adulte', al:L(v.al).filter(a => ALLERG[a]), re:L(v.re).filter(a => REGIMES[a]), sem:Array.from({length:14}, (_,i) => L(v.sem)[i] ? 1 : 0), col:Math.abs(Math.trunc(+v.col)) || 0, o:+v.o || 0} : undefined;
+    case 'g': return [-2,-1,0,1].includes(v) ? v : undefined;
+    case 'r': return CRENEAU.test(id.slice(0,11)) && typeof v === 'boolean' ? v : undefined;
+    case 'm': if (!CRENEAU.test(id) || !o) return undefined; { const m = {}; for (const c of ['d','e','s']) if (t(v[c],80)) m[c] = t(v[c],80); if (CRENEAU.test(v.r)) m.r = v.r; if (v.why) m.why = t(v.why,200); if (v.man) m.man = t(v.man,3); if (v.no) m.no = L(v.no).filter(x => typeof x === 'string').slice(-25); return m; }
+    case 'k': return CRENEAU.test(id) && o ? {...(CTX[v.ctx] ? {ctx:v.ctx} : {}), g:Math.min(30, Math.max(0, Math.trunc(+v.g) || 0)), off:!!v.off} : undefined;
+    case 'e': return o && CRENEAU.test(v.de) && CRENEAU.test(v.a) && v.de <= v.a ? {n:t(v.n,40), de:v.de, a:v.a, inv:L(v.inv).filter(x => typeof x === 'string'), fete:!!v.fete} : undefined;
+    case 'q': return !o || !['oui','non','partie'].includes(v.v) || v.v === 'partie' && !(CRENEAU.test(v.de) && CRENEAU.test(v.a)) ? undefined : v.v === 'partie' ? {v:v.v, de:v.de, a:v.a} : {v:v.v};
+    case 'c': return ING[id] && Array.isArray(v) ? v.filter(x => typeof x === 'string') : undefined;
+    case 'a': return o && t(v.n,80) ? {n:t(v.n,80), ok:!!v.ok} : undefined;
+    case 'i': return o && t(v.n,60) ? {n:t(v.n,60), q:t(v.q,24)} : undefined;
+    case 'x': { const ing = o ? L(v.ing).filter(i => i && ING[i.id]).map(i => ({id:i.id, q:Math.max(+i.q || 0, .05)})) : []; return ing.length && t(v.n,60) ? {n:t(v.n,60), min:+v.min || 40, ing, x:L(v.x).filter(a => ALLERG[a]), m:!!v.m, f:!!v.f, rec:t(v.rec,1500)} : undefined; }
+    case 'f': return typeof v === 'string' && v.length < 48000 && v.startsWith('data:image/jpeg;base64,') ? v : undefined;
+    case 's': return ['string','number','boolean'].includes(typeof v) ? v : undefined;
+  }
+}
+const trier = E => { const R = {}; for (const [k,x] of Object.entries(E && typeof E === 'object' ? E : {})) { if (!x || !(x.t >= 0)) continue; const v = propre(k, x.v); if (v !== undefined) R[k] = {v, t:+x.t}; } return R; };
+
 /* Comment une personne mange ce plat : interdit, version adaptée, morceaux mis de côté, avis. */
 function assiette(d, p) {
   const a = {ko:[], sans:[], variante:false, contre:[], refus:[], aime:0};

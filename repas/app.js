@@ -8,7 +8,8 @@ const EX = 'exemple';
 /* Sauvegarde sur le téléphone */
 const loc = {plein:false, get(k){ try { return JSON.parse(localStorage.getItem('repas.'+k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem('repas.'+k, JSON.stringify(v)); this.plein = false; } catch { this.plein = true; } }};
 let moi = loc.get('moi'), lien = loc.get('lien'), attente = loc.get('attente') || {}, rev = loc.get('rev') || 0;
-S = loc.get('S') || {};
+S = trier(loc.get('S'));
+if (!attente || typeof attente !== 'object') attente = {}; if (!lien || !lien.id || !lien.code) lien = null;
 const h = new URLSearchParams(location.hash.slice(1)), inv = /^([\w-]{20,200})\.([0-9a-f]{32})$/.exec(h.get('f') || '');
 if (inv && (!lien || lien.id !== inv[1] || lien.code !== inv[2])) {
   if (Object.keys(S).length) loc.set('avant', S);
@@ -31,8 +32,9 @@ function poser(k, v, faible) {
 function changer(couples, msg, muet) {
   lot = {};
   couples.forEach(([k,v]) => poser(k, v));
-  const ch = gens().length ? ajuster(poser, true) : [];
+  let ch = []; try { if (gens().length) ch = ajuster(poser, true); } catch (e) { console.error(e); }
   annule = lot; lot = null; sauver(); rendre(); envoyer();
+  if (loc.plein) return toast('La mémoire du téléphone est pleine, retire des photos');
   if (!muet) toast(msg + (ch.length ? '. ' + (ch.length > 1 ? ch.length + ' repas adaptés' : 'Repas adapté : ' + titreC(ch[0])) : ''), true);
 }
 function toast(m, undo) {
@@ -53,18 +55,25 @@ async function synchro() {
     if (!r.ok) throw r.err;
     envoi.forEach(([k,,t]) => { if (S[k] && S[k].t === t) delete attente[k]; });
     let neuf = false;
-    r.items.forEach(([k,v,t]) => { if (!S[k] || !attente[k] || t > S[k].t) { if (JSON.stringify(S[k]) !== JSON.stringify({v,t})) neuf = true; S[k] = {v,t}; delete attente[k]; } });
+    r.items.forEach(([k,brut,t]) => { const v = propre(k, brut); if (v === undefined) return; if (!S[k] || !attente[k] || t > S[k].t) { if (JSON.stringify(S[k]) !== JSON.stringify({v,t})) neuf = true; S[k] = {v,t}; delete attente[k]; } });
     rev = r.rev; etat = 'À jour';
-    const av = Object.keys(attente).length; if (gens().length) ajuster(poser); if (Object.keys(attente).length > av) { encore = true; neuf = true; }
+    const av = Object.keys(attente).length; try { if (gens().length) ajuster(poser); } catch (e) { console.error(e); } if (Object.keys(attente).length > av) { encore = true; neuf = true; }
     sauver(); if ((neuf || !$('#page').firstChild) && !$('main input:focus')) rendre();
   } catch (e) { etat = e === 'code' ? 'Code famille refusé' : 'Hors ligne, tout partira plus tard'; if (!gens().length) rendre(); }
   clearTimeout(to); encours = false; entete();
   if (encore) { encore = false; envoyer(); }
 }
 setInterval(() => { if (!document.hidden) synchro(); }, 30000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (gens().length && !lien) { ajuster(poser); sauver(); } rendre(); synchro(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (gens().length && !lien) { try { ajuster(poser); } catch (e) { console.error(e); } sauver(); } rendre(); synchro(); } });
 
 const ICONE = {'repas': '<path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.5 3v18M17 21v-7h-2.5V7c0-2.5 1.2-4 2.5-4z"/>', 'courses': '<path d="M4 9h16l-1.6 10a2 2 0 0 1-2 1.7H7.600a2 2 0 0 1-2-1.700zM8.500 9l2-5.500M15.500 9l-2-5.500M10 13v4M14 13v4"/>', 'gouts': '<path d="M12 20.500C5 16 3 12.300 3 9a4.700 4.700 0 0 1 9-2 4.700 4.700 0 0 1 9 2c0 3.300-2 7-9 11.500z"/>', 'famille': '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 3-6.500 6.500-6.500s6.500 2.500 6.500 6.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14c2.200.8 3.500 2.900 3.500 6"/>'};
+/* Deux onglets ouverts : le plus récent gagne, rien n'est écrasé. */
+addEventListener('storage', e => { if (e.key !== 'repas.S' || !e.newValue) return; try { const N = trier(JSON.parse(e.newValue)); for (const k in N) if (!S[k] || N[k].t > S[k].t) S[k] = N[k]; if (!$('main input:focus') && !$('#dlg').open) rendre(); } catch {} });
+/* Une erreur imprévue ne doit jamais laisser un écran figé. */
+addEventListener('error', e => { console.error(e.error); if (!$('#page').firstChild) panne(); });
+addEventListener('unhandledrejection', e => console.error(e.reason));
+const panne = () => { $('#page').innerHTML = '<div class="vide"><h2>Petit souci</h2><p>Tes données sont toujours là.</p><button class="p plein" data-a="retour">Revenir à l’accueil</button><button class="plein" data-a="sauvegarde">Copier ma sauvegarde</button></div>'; };
+
 /* Petits morceaux */
 const jourTxt = c => { const n = Math.round((dateDe(c)-dateDe(auj()))/864e5), d = dateDe(c); return n === 0 ? 'Aujourd’hui' : n === 1 ? 'Demain' : JOURS[jourSem(c)] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()]; };
 const titreC = c => jourTxt(c) + (estSoir(c) ? ' soir' : ' midi');
@@ -86,7 +95,8 @@ function entete() {
   const p = pMoi(), T = {repas:'À table', courses:'Courses', gouts:'Les goûts', famille:'La famille'};
   $('#haut').innerHTML = !gens().length ? '' : `<div><h1>${T[vue]}</h1>${etat && etat !== 'À jour' ? `<span class="g pt">${esc(etat)}</span>` : ''}</div><button class="${p ? 'rond' : ''}" data-a="qui" aria-label="${p ? esc(p.n) + ', changer de personne' : ''}">${p ? tete(p) : 'Qui es-tu ?'}</button>`;
 }
-function rendre() {
+function rendre() { try { dessiner(); window.demarre = true; } catch (e) { console.error(e); window.demarre = true; panne(); } }
+function dessiner() {
   const act = document.activeElement, cle = act && act.dataset && act.closest('main') ? JSON.stringify({...act.dataset}) : null;
   const vide = !gens().length, s = simple(); document.documentElement.classList.toggle('grand', s);
   if (s && vue === 'famille') vue = 'repas';
@@ -99,7 +109,7 @@ function rendre() {
 
 function accueil() {
   if (lien) return `<div class="vide" style="padding-top:60px"><h1>À table</h1><p class="g">${esc(etat)}</p><button data-a="resync">Réessayer</button></div>`;
-  return `<div class="vide acc" style="background:${PAP.bleu};color:#fff"><h1>À table<br>en famille</h1><p>Qui vient, qui aime quoi,<br>et le menu se fait tout seul.</p>${deco('cocotte')}<button class="p plein" data-a="personne">Commencer</button><button class="l" data-a="exemple">Voir un exemple</button></div>`;
+  return `<div class="vide acc" style="background:${PAP.bleu};color:#fff"><h1>À table<br>en famille</h1><p>Qui vient, qui aime quoi,<br>et le menu se fait tout seul.</p>${deco('cocotte')}<button class="p plein" data-a="personne">Commencer</button><button class="l" data-a="exemple">Voir un exemple</button><button class="l" data-a="recuperer">J’ai une sauvegarde</button></div>`;
 }
 
 /* Accueil : une question s'il y en a une, le prochain repas, puis la suite, une ligne par repas. */
@@ -195,6 +205,7 @@ function vFamille() {
   <h2>Relier les téléphones</h2>${lien ? `<p class="g">${esc(etat || 'Relié')}. Chacun ouvre son lien, l’app est déjà à son nom.</p><ul class="grp">${gens().map(p => `<li><div><b>${esc(p.n)}</b></div><button class="l" data-a="inviter" data-p="${esc(p.id)}">Copier son lien</button></li>`).join('')}</ul><p class="g pt">Qui a le lien voit et modifie les repas et les allergies. À garder en famille.</p><button class="l" data-a="delier">Détacher ce téléphone</button>`
   : `<p class="g">Pour l’instant, tout reste sur cet appareil.</p><button data-a="relier">Relier</button>`}
   <h2>Réglages</h2><div class="grp"><label class="c"><span>Prévoir aussi tous les jours<br><span class="g pt">En plus des repas de famille</span></span><input type="checkbox" data-a="quotidien" ${quotidien() ? 'checked' : ''}></label></div>
+  <h2>Sauvegarde</h2><p class="g">Une copie de tout, à coller dans tes notes ou sur un autre appareil.</p><div class="deux2"><button data-a="sauvegarde">Copier</button><button data-a="recuperer">Récupérer</button></div>
   <h2>Allergies</h2><p class="g">Un plat qui contient un allergène signalé n’est jamais proposé. Mais l’app ne connaît ni les traces ni la composition des produits du commerce : lis toujours les étiquettes.</p>`;
 }
 
@@ -310,6 +321,9 @@ const A = {
   vue: b => { vue = b.v; serie = null; filtre = ''; $('#toast').hidden = true; rendre(); scrollTo(0,0); },
   aller: b => { sel = b.v; rendre(); scrollTo({top:0, behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); },
   carte: b => dCarte(b.e), copcarte: b => { const e = rdvs().find(x => x.id === b.e); copier([nomRdv(e), quand(e), '', ...creneauxRdv(e).filter(actif).map(c => { const m = lire('m:'+c)||{}; return titreC(c) + ' : ' + (m.r ? menuTxt(c) : [m.e,m.d,m.s].map(plat).filter(Boolean).map(d => d.n).join(', ')); })].join('\n'), 'Carte copiée'); },
+  retour: () => { vue = 'repas'; serie = null; sel = null; filtre = ''; fermer(); rendre(); },
+  sauvegarde: () => copier(JSON.stringify({aTable:1, moi, S}), 'Sauvegarde copiée, colle-la en lieu sûr'),
+  recuperer: () => { ouvrir('Récupérer', `<form data-f="recup"><p class="g">Colle ici la sauvegarde copiée depuis Famille.${gens().length && !lien ? ' Elle remplace ce qui est sur cet appareil.' : ''}</p><textarea id="rs" rows="6" required aria-label="Sauvegarde" autocomplete="off"></textarea><p id="rr" class="g" role="status" style="margin-top:10px"></p><button class="p plein">Récupérer</button></form>`); },
   photo: () => $('#ph').click(), otephoto: b => { changer([['f:'+b.id, null]], 'Dessin remis'); dFiche(b.c, b.id); },
   rdv: b => dRdv(b.e), venue: b => dVenue(b.e), regler: b => dRegler(b.c),
   sej: b => { brouillon.sej = b.v === '1'; if (brouillon.sej && $('#fd').value <= $('#ed').value && $('#ed').value) $('#fd').value = decale($('#ed').value, 2); modeSej(); },
@@ -346,7 +360,7 @@ const A = {
   inviter: b => copier(location.origin + location.pathname + '#f=' + lien.id + '.' + lien.code + '&moi=' + encodeURIComponent(b.p), 'Lien copié, à envoyer à ' + lire('p:'+b.p).n),
   delier: () => { lien = null; rev = 0; etat = ''; loc.set('lien', null); try { history.replaceState(null, '', location.pathname); } catch {} rendre(); toast('Ce téléphone est détaché. Les repas restent dessus.'); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) A[b.dataset.a](b.dataset, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled && A[b.dataset.a]) try { A[b.dataset.a](b.dataset, b); } catch (x) { console.error(x); lot = null; sauver(); fermer(); rendre(); toast('Petit souci, réessaie'); } });
 /* Photo d'un plat : réduite à 640 px et à moins de 45 000 caractères, pour voyager avec le reste. */
 document.addEventListener('change', async e => {
   if (e.target.id !== 'ph' || !e.target.files[0]) return;
@@ -362,6 +376,10 @@ document.addEventListener('change', async e => {
 });
 document.addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target.dataset.f;
+  if (f === 'recup') { let d = null; try { d = JSON.parse($('#rs').value.trim()); } catch {} const N = d && d.aTable === 1 ? trier(d.S) : {};
+    if (!Object.keys(N).some(k => k[0] === 'p' && N[k].v)) { $('#rr').textContent = 'Cette sauvegarde n’est pas complète. Recopie-la en entier.'; return; }
+    loc.set('avant', S); if (!lien) S = {}; for (const k in N) if (!S[k] || N[k].t > S[k].t) { S[k] = N[k]; attente[k] = 1; }
+    if (typeof d.moi === 'string' && lire('p:'+d.moi)) moi = d.moi; sel = null; vue = 'repas'; annule = null; fermer(); changer([], '', true); toast(gens().length + ' personnes retrouvées'); }
   if (f === 'achat') { const n = $('#achat').value.trim(); if (n) { changer([['a:'+idAlea(), {n}]], '', true); $('#achat').focus(); } }
   if (f === 'envie') { const n = $('#envie').value.trim(); if (n) changer([['i:'+idAlea(), {n, q:lire('p:'+serie.p).n}]], n + ' est noté'); }
   if (f === 'rdv') { const b = brouillon, de = $('#ed').value + $('#ez').value, a = b.sej ? $('#fd').value + $('#fz').value : de, er = t => $('#er').textContent = t;
@@ -380,6 +398,8 @@ document.addEventListener('submit', async e => {
 
 /* Démarrage : menus passés oubliés après 60 jours */
 { const lim = decale(auj(), -60); for (const k in S) { const d = /^[mkr]:(\d{4}-\d\d-\d\d)/.exec(k); if (d && d[1] < lim) { delete S[k]; delete attente[k]; } } }
-if (gens().length && !lien) ajuster(poser);
+try { if (gens().length && !lien) ajuster(poser); } catch (e) { console.error(e); }
 sauver(); rendre(); synchro();
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+if (navigator.storage && navigator.storage.persist && gens().length) navigator.storage.persist().catch(() => {});
 }
