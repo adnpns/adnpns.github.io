@@ -1,24 +1,15 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8">
-<title>À table en famille</title>
-<meta name="claude:search" content="Application de repas pour toute la famille. On crée un repas ou un séjour, chacun dit s’il vient et répond à 20 cartes de goûts, et les menus se composent selon les goûts et les allergies, avec recettes et liste de courses. Grandes cartes de couleur, plats en papiers découpés ou en photo, titres à empattements, carte de restaurant. Aussi : planning de repas, menu de la semaine.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="À table">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d3222f'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23d3222f' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap">
-<link rel="stylesheet" href="style.css"></head><body>
-<header id="haut"></header>
-<main id="page"></main>
-<nav id="nav" aria-label="Rubriques"></nav>
-<div id="toast" role="status" hidden></div>
-<dialog id="dlg" aria-label="Détail"></dialog>
+<html lang="fr"><head><meta charset="utf-8"><title>À table a déménagé</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<style>body{font:19px/1.45 -apple-system,Arial,sans-serif;max-width:480px;margin:0 auto;padding:60px 20px;color:#111}h1{font-size:32px;line-height:1.1}a,button{display:block;box-sizing:border-box;width:100%;padding:16px;margin-top:12px;border:0;border-radius:16px;font:600 19px -apple-system,Arial,sans-serif;text-align:center;text-decoration:none;background:#eee;color:#111}a{background:#d8392b;color:#fff}textarea{width:100%;box-sizing:border-box;margin-top:12px;font-size:16px}</style></head><body>
+<h1>L’app a déménagé</h1><div id="d" hidden><p>Des données sont restées ici. Copie-les, puis colle-les dans la nouvelle app avec « J’ai une sauvegarde ».</p><button id="c">1. Copier mes données</button><textarea id="t" rows="5" readonly hidden></textarea></div><a id="l" href="https://a-table-en-famille.github.io/">Ouvrir À table</a>
 <script>
-/* Avant tout le reste : un message clair si le téléphone est trop ancien ou si l'app ne démarre pas. */
-function secours(t) { document.getElementById('page').innerHTML = '<div style="padding:60px 0"><h1>Petit souci</h1><p>' + t + '</p><button onclick="location.reload()">Recharger</button></div>'; }
-var vieux = !window.HTMLDialogElement || !window.structuredClone || ![].at;
-window.demarre = false;
-window.addEventListener('load', function () { if (vieux) secours('Ce téléphone a besoin d’une mise à jour pour ouvrir l’app. Sur iPhone : Réglages, Général, Mise à jour logicielle.'); else if (!window.demarre) secours('L’app n’a pas pu s’ouvrir. Vérifie ta connexion puis recharge.'); });
-</script>
-<script src="plats.js"></script><script src="moteur.js"></script><script src="dessins.js"></script><script src="app.js"></script>
-</body></html>
+var N = 'https://a-table-en-famille.github.io/', S = null, moi = null;
+try { S = JSON.parse(localStorage.getItem('repas.S')); moi = JSON.parse(localStorage.getItem('repas.moi')); } catch (e) {}
+var plein = S && typeof S === 'object' && !(S['s:exemple'] && S['s:exemple'].v) && Object.keys(S).some(function (k) { return k.slice(0, 2) === 'p:' && S[k] && S[k].v; });
+if (!plein) location.replace(N + location.hash);
+else {
+  document.getElementById('d').hidden = false; document.getElementById('l').textContent = '2. Ouvrir la nouvelle app';
+  document.getElementById('c').onclick = function () { var t = JSON.stringify({aTable: 1, moi: moi, S: S}), z = document.getElementById('t'), b = this, repli = function () { z.hidden = false; z.value = t; z.select(); }; try { navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copié'; }, repli); } catch (e) { repli(); } };
+}
+</script></body></html>
