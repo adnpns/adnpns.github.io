@@ -1,0 +1,36 @@
+# Garde la base Supabase de NeuroProfile active (l'offre gratuite met en pause après 7 jours calmes).
+# Lecture seule : on demande les infos d'un lien qui n'existe pas, la base cherche et répond « lien_invalide ».
+# Si la base ne répond plus comme prévu, l'exécution échoue et GitHub prévient par mail.
+# La clé est la clé publique, déjà visible dans le site NeuroProfile.
+name: NeuroProfile, garder la base active
+
+on:
+  schedule:
+    - cron: "23 4,16 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reveil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Interroger la base
+        env:
+          URL: https://mzlhvrlbtatfywowksbu.supabase.co/rest/v1/rpc/participant_infos
+          CLE: sb_publishable_WKQaps33qrj6Rp3AaYwEcQ_H4HabJGP
+        run: |
+          for essai in 1 2 3; do
+            reponse=$(curl -sS --max-time 30 -X POST "$URL" \
+              -H "apikey: $CLE" -H "Content-Type: application/json" \
+              -d '{"p_jeton":"reveil-automatique"}' || true)
+            if printf '%s' "$reponse" | grep -q 'lien_invalide'; then
+              echo "Base active."
+              exit 0
+            fi
+            echo "Essai $essai, réponse inattendue : $reponse"
+            sleep 30
+          done
+          echo "::error::La base NeuroProfile ne répond pas. La réactiver sur https://supabase.com/dashboard/project/mzlhvrlbtatfywowksbu"
+          exit 1
