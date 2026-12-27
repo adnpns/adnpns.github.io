@@ -108,6 +108,10 @@ function bandeaux(){if(!E)return"";let h="";
  if(E.dette&&!E.dette.vu&&E.dette.perdant===QUI)h+=`<div class="defi"><b class="m petit">Semaine perdue</b><br>Ton gage : ${esc(E.dette.gage)}.<br><button data-act="gagevu">C'est noté</button></div>`;
  return h}
 
+// ---- retour vers la session du jour (../session.html), seulement si elle a été ouverte aujourd'hui dans ce navigateur
+function lienSession(){let s=null;try{s=JSON.parse(localStorage.getItem("session-v1"))}catch(e){}
+ return !COACH&&s&&s.jour===auj()?`<a class="btn lien" href="../session.html">Retour à ma session</a>`:""}
+
 // ---- accueil
 const PHRASES0=["Zéro jour. Tout le monde commence piéton.","Le code ne va pas s'apprendre tout seul pendant que tu scrolles."];
 const PHRASES=["{n} jours d'affilée. La route n'a qu'à bien se tenir.","{n} jours. Même le contrôle technique est moins régulier que toi.","{n} jours. Ton moniteur imaginaire est fier.","Série de {n}. Ne la laisse pas caler.","{n} jours sans lâcher. C'est plus que la plupart des clignotants."];
@@ -135,7 +139,7 @@ function accueil(){charger();if(COACH)return coachAccueil();
  ${heros("rouge",p,p/100,{suite:"%"})}
  ${titre(p>=100?"prêt. Vas-y.":"prêt pour le code",phrase)}
  <button class="gros" data-go="${S.jour.n===0?"theme":S.jour.n===1?"situations":"flash"}">${S.jour.n>=3?"Encore une":"Séance "+(S.jour.n+1)} · 5 min</button>
- ${defiH}${bandeaux()}
+ ${lienSession()}${defiH}${bandeaux()}
  ${carteJour()}
  <h2>S'entraîner</h2>
  <div class="menu">${ligneMenu("flash","Série flash","5 questions")}${ligneMenu("panneaux","Panneaux","10 à glisser")}${ligneMenu("chrono","Chrono",S.records.chrono?"record "+S.records.chrono:"60 secondes")}${ligneMenu("situations","Tu fais quoi ?","5 situations")}${ligneMenu(lock?"verrou":"examen","Examen blanc",lock?"encore "+(D.niveaux[2][0]-S.xp)+" XP":"40 questions")}${ligneMenu("boss","Boss du dimanche",new Date().getDay()===0?(bossFait()?"déjà affronté":"aujourd'hui"):(x=>x===1?"demain":"dans "+x+" jours")(7-new Date().getDay()))}</div>
@@ -270,7 +274,7 @@ function terminer(r){enJeu=false;vue="fin";const avant=niveau().i,a=auj();
   ${msgCtx?`<p class="fin-txt fort">${esc(msgCtx)}</p>`:""}<p class="fin-txt">${esc(msg)}</p>
   ${monte?`<p class="fin-txt niv">Nouveau niveau : ${esc(n.nom)}.${P.couleurs.some(c=>c[0]===n.i)||P.accessoires.some(x=>x[1]===n.i)?" Nouveauté dans ton garage.":""}</p>`:""}
   <div class="stats"><div><b>+${gain}</b><span>XP</span></div><div><b>${S.serie.cur}</b><span>jours d'affilée</span></div><div><b>${COACH?pts("pauline"):pret()+"%"}</b><span>${COACH?"points semaine":"prêt"}</span></div></div>
-  <div class="actions"><button class="gros" id="rejouer">Rejouer</button>${peutDefier?`<button class="btn" id="defiduo">Défier ${LUI}</button>`:""}</div><div class="liens-fin"><button id="partage">Envoyer mon score</button><button data-go="accueil">Accueil</button></div>
+  <div class="actions"><button class="gros" id="rejouer">Rejouer</button>${peutDefier?`<button class="btn" id="defiduo">Défier ${LUI}</button>`:""}</div><div class="liens-fin"><button id="partage">Envoyer mon score</button><button data-go="accueil">Accueil</button></div>${lienSession()}
   ${r.erreurs.length?`<div class="erreurs"><h2>Retiens ça</h2>${r.erreurs.map(e=>`<div class="err"><div class="qq">${esc(e.q)}</div><div class="rr">${esc(e.r)}</div><div class="expl">${esc(e.x)}</div></div>`).join("")}</div>`:""}`);
  $("#rejouer").onclick=()=>aller(["boss"].includes(r.mode)?"accueil":r.mode);
  if(peutDefier)$("#defiduo").onclick=e=>{duo("defi_creer",{id:uid(),mode:r.mode,ids:r.ids,cible:Math.max(1,r.score),total:r.total,mot:""});e.target.disabled=true;e.target.textContent="Défi envoyé à "+LUI};
@@ -438,10 +442,16 @@ function reglages(){vue="reglages";ecran(`${haut()}<h1>Réglages</h1>
  <label class="champ"><span class="m petit">Date de l'examen du code</span><input type="date" id="dx" value="${esc(S.dateExam)}"></label>
  <h2>Mettre l'appli sur ton iPhone</h2><p class="aide">Dans Safari : bouton Partager, puis « Sur l'écran d'accueil ». L'appli marche ensuite sans réseau.</p>
  ${COACH?"":`<h2>Le lien de Pauline</h2><p class="aide">Elle l'ouvre une fois dans Safari, puis l'ajoute à son écran d'accueil : son profil coach est déjà réglé.</p><button class="btn" id="lp" style="width:100%">Copier son lien</button>`}
+ ${COACH?"":`<h2>Changer de navigateur</h2><p class="aide">L'icône d'accueil et Safari ont chacun leur mémoire. Copie ta progression d'un côté, colle-la de l'autre.</p><button class="btn" id="exp" style="width:100%">Copier ma progression</button><button class="btn" id="imp" style="width:100%;margin-top:10px">Coller ma progression</button>`}
  <h2>Repartir de zéro</h2><p class="aide">Efface ta série, ton XP et tes réponses (pas le duo).</p>
  <button class="btn" id="raz" style="width:100%;margin-top:10px">Tout effacer</button>`);
  $("#dx").onchange=e=>{if(e.target.value){S.dateExam=e.target.value;sauver();toast("Date enregistrée")}};
  if($("#lp"))$("#lp").onclick=()=>copier(location.origin+location.pathname+"?profil=pauline");
+ if($("#exp"))$("#exp").onclick=()=>copier(JSON.stringify(S));
+ if($("#imp"))$("#imp").onclick=()=>{const t=prompt("Colle ta progression ici :");if(!t)return;let v=null;try{v=JSON.parse(t)}catch(e){}
+  if(!v||typeof v.boites!=="object"||!v.boites||typeof v.xp!=="number")return toast("Ce texte n'est pas une progression");
+  if(!confirm("Remplacer la progression d'ici ("+S.xp+" XP) par celle-là ("+v.xp+" XP) ?"))return;
+  S=v;sauver();charger();sync();aller("accueil");toast("Progression reprise")};
  $("#raz").onclick=()=>{if(confirm("Tout effacer ? Ta série et ton XP repartent à zéro.")){localStorage.removeItem(CLE);charger();sauver();aller("accueil")}}}
 
 // ---- navigation
