@@ -116,11 +116,17 @@ const resteSession=s=>S.jour.date===auj()&&S.jour.n>=(s.seances||3)?0:Math.max(0
 let touche=Date.now();["pointerdown","keydown","scroll"].forEach(e=>addEventListener(e,()=>{touche=Date.now()},{passive:true}));
 function lienSession(){const s=sessionJour();if(!s)return"";const r=resteSession(s);
  return `<a class="btn lien" id="lien-session" href="../session.html">${r?"Session : encore "+Math.ceil(r/60)+" min":"Session finie : débloquer"}</a>`}
-if(!COACH)setInterval(()=>{if(document.hidden||Date.now()-touche>45e3)return;
+// session finie → déblocage tout seul, une fois par jour, jamais au milieu d'une série. Au toucher si possible : Safari ouvre plus volontiers une autre app après un geste.
+function debloquerSeul(){const s=sessionJour();if(!s||s.lance||enJeu||resteSession(s))return;
+ s.lance=true;try{localStorage.setItem("session-v1",JSON.stringify(s))}catch(e){return}
+ toast("Session finie : ton iPhone se débloque");
+ location.href="shortcuts://run-shortcut?name="+encodeURIComponent("Fin de session")+"&input=text&text=fini-"+auj()}
+if(!COACH)document.addEventListener("click",()=>debloquerSeul());
+if(!COACH)setInterval(()=>{if(!document.hidden)debloquerSeul();if(document.hidden||Date.now()-touche>45e3)return;
  const s=sessionJour(),avant=s?resteSession(s):0;
  try{localStorage.setItem("session-temps",JSON.stringify({jour:auj(),s:tempsJour()+1}))}catch(e){}
  if(!s)return;const r=resteSession(s),l=document.getElementById("lien-session");if(l)l.outerHTML=lienSession();
- if(avant&&!r)toast("Session finie : tu peux débloquer")},1000);
+ if(avant&&!r&&enJeu)toast("Temps fini : termine ta série et ça se débloque")},1000);
 
 // ---- accueil
 const PHRASES0=["Zéro jour. Tout le monde commence piéton.","Le code ne va pas s'apprendre tout seul pendant que tu scrolles."];

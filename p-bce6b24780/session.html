@@ -35,23 +35,25 @@ const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
 const fait=()=>{const t=lire("session-temps");return t&&t.jour===auj()?t.s||0:0};
 const seances=()=>{const c=lire("code-adrien-v1");return c&&c.jour&&c.jour.date===auj()?c.jour.n||0:0};
 const fini=()=>fait()>=MIN*60||seances()>=SEANCES;
+function lancer(){if(!fini())return;S.lance=true;sauver();location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)+"&input=text&text=fini-"+auj()}
 function rendre(){charger();if(aide)return installer();
  const c=lire("code-adrien-v1")||{};window.GARAGE=c.garage&&c.garage.c?Object.assign({acc:[]},c.garage):{c:"#E5432B",acc:[]};
  const s=fait(),n=seances(),but=MIN*60,part=Math.min(1,Math.max(s/but,n/SEANCES)),ok=fini(),v=ok?MIN:Math.max(1,Math.ceil((but-s)/60));
  const fond=ok?{encre:"#F1EBE1",ombre:"#E5432B",ligne:"#1B42A8"}:{encre:"#1B1714",ombre:"#1B42A8",garage:{c:"#F1EBE1"}};
  app.innerHTML=`<div class="haut"><span>Session du jour</span><span>${ok?"Finie":"Bloqué"}</span></div>
  <div class="heros f-${ok?"bleu":"rouge"} d${String(v).length}">${routeSVG(v,Object.assign({p:part},fond))}<span class="hx">min</span></div>`
- +(ok?`<div class="titre"><h1>C'est fait.</h1><p>Ton iPhone est à toi jusqu'à demain.</p></div><button class="gros" data-a="debloquer">Débloquer mon iPhone</button>`
- :`<div class="titre"><h1>${s||n?"encore un peu":"de permis"}</h1><p>${n?`${n} séance${n>1?"s":""} sur ${SEANCES} faite${n>1?"s":""}. `:""}Dès que c'est fini, tu peux tout débloquer.</p></div>
+ +(ok?`<div class="titre"><h1>C'est fait.</h1><p>Ton iPhone se débloque tout seul. Sinon, touche le bouton.</p></div><button class="gros" data-a="debloquer">Débloquer mon iPhone</button>`
+ :`<div class="titre"><h1>${s||n?"encore un peu":"de permis"}</h1><p>${n?`${n} séance${n>1?"s":""} sur ${SEANCES} faite${n>1?"s":""}. `:""}Dès que c'est fini, tout se débloque tout seul.</p></div>
  <a class="gros lien-gros" href="code/">${s||n?"Continuer":"Commencer"}</a>`)
- +`<div class="bas">${ok?`<button data-a="secours">Le bouton ne marche pas ?</button>`:""}<a href="#installer">Comment ça marche</a></div>`;
- poserVoitures(app,"session"+part)}
-function installer(){app.innerHTML=`<h1>Comment ça marche</h1><ol><li>Foqos bloque tout chaque matin, sauf les apps que tu as autorisées.</li><li>Tu fais 15 min de code, ou tes 3 séances du jour. Le compteur s'arrête si tu quittes l'appli ou si tu ne touches plus l'écran.</li><li>Le bouton lance le raccourci <b>${RACCOURCI}</b>, qui arrête Foqos. Tant que la session n'est pas finie, il te ramène ici.</li><li>Vraie urgence : ouvre Foqos et utilise le déblocage d'urgence.</li></ol>
+ +`<div class="bas"><a href="#installer">Comment ça marche</a></div>`;
+ poserVoitures(app,"session"+part);if(ok&&!S.lance)seul()}
+// au chargement, laisser la page s'afficher avant de changer d'app
+let prevu=0;function seul(){if(document.readyState!=="complete")return addEventListener("load",seul,{once:true});clearTimeout(prevu);prevu=setTimeout(()=>{charger();if(!S.lance&&!document.hidden)lancer()},900)}
+function installer(){app.innerHTML=`<h1>Comment ça marche</h1><ol><li>Foqos bloque tout chaque matin, sauf les apps que tu as autorisées.</li><li>Tu fais 15 min de code, ou tes 3 séances du jour. Le compteur s'arrête si tu quittes l'appli ou si tu ne touches plus l'écran.</li><li>À la fin, la page lance toute seule le raccourci <b>${RACCOURCI}</b>, qui arrête Foqos. Tant que la session n'est pas finie, il te ramène ici.</li><li>Vraie urgence : ouvre Foqos et utilise le déblocage d'urgence.</li></ol>
  <h2>Garder ta progression</h2><p>L'icône Code de ton écran d'accueil a sa propre mémoire. Dans cette icône : Réglages, « Copier ma progression ». Puis dans Safari : Réglages de l'appli Code, « Coller ma progression ».</p>
  <a class="btn lien" href="#">Retour à la session</a>`}
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;charger();
- if(b.dataset.a==="secours"&&fini()){location.href="shortcuts://run-shortcut?name="+encodeURIComponent("Débloquer");return}
- if(b.dataset.a==="debloquer"&&fini())location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)+"&input=text&text=fini-"+auj()});
+ if(b.dataset.a==="debloquer")lancer()});
 addEventListener("hashchange",()=>{aide=location.hash==="#installer";rendre();scrollTo(0,0)});
 addEventListener("pageshow",rendre);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rendre()});
