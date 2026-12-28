@@ -36,7 +36,11 @@ const fait=()=>{const t=lire("session-temps");return t&&t.jour===auj()?t.s||0:0}
 const seances=()=>{const c=lire("code-adrien-v1");return c&&c.jour&&c.jour.date===auj()?c.jour.n||0:0};
 const fini=()=>fait()>=MIN*60||seances()>=SEANCES;
 function lancer(){if(!fini())return;S.lance=true;sauver();location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)+"&input=text&text=fini-"+auj()}
-function rendre(){charger();if(aide)return installer();
+// essai à blanc : /session.html#essai, valable le 28/12/2026 seulement ; ne marque pas la session comme faite
+const ESSAI="2026-12-28";
+function essai(){let n=5;app.innerHTML=`<div class="haut"><span>Essai</span><span>Aujourd'hui seulement</span></div><div class="heros f-bleu d1">${routeSVG(5,{p:.98,encre:"#F1EBE1",ombre:"#E5432B",ligne:"#1B42A8"})}<span class="hx">sec</span></div><div class="titre"><h1>Session pour de faux</h1><p id="cpt">Touche le bouton. Au bout de 5 secondes, ton iPhone doit se débloquer tout seul.</p></div><button class="gros" id="go">Lancer l'essai</button><div class="bas"><a href="#">Retour à la session</a></div>`;
+ document.getElementById("go").onclick=e=>{e.target.disabled=true;const t=setInterval(()=>{n--;const c=document.getElementById("cpt");if(!c)return clearInterval(t);c.textContent=n?"Fini dans "+n+" s":"Fini. Ouvre Instagram pour vérifier.";if(!n){clearInterval(t);if(auj()===ESSAI)location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)+"&input=text&text=fini-"+auj();e.target.disabled=false;n=5}},1000)};poserVoitures(app,"essai")}
+function rendre(){charger();if(location.hash==="#essai"&&auj()===ESSAI){if(!document.getElementById("go"))essai();return}if(aide)return installer();
  const c=lire("code-adrien-v1")||{};window.GARAGE=c.garage&&c.garage.c?Object.assign({acc:[]},c.garage):{c:"#E5432B",acc:[]};
  const s=fait(),n=seances(),but=MIN*60,part=Math.min(1,Math.max(s/but,n/SEANCES)),ok=fini(),v=ok?MIN:Math.max(1,Math.ceil((but-s)/60));
  const fond=ok?{encre:"#F1EBE1",ombre:"#E5432B",ligne:"#1B42A8"}:{encre:"#1B1714",ombre:"#1B42A8",garage:{c:"#F1EBE1"}};
