@@ -112,7 +112,7 @@ function bandeaux(){if(!E)return"";let h="";
 const lireLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const tempsJour=()=>{const t=lireLS("session-temps");return t&&t.jour===auj()?t.s||0:0};
 const sessionJour=()=>{const s=COACH?null:lireLS("session-v1");return s&&s.jour===auj()?s:null};
-const resteSession=s=>Math.max(0,(s.min||10)*60-tempsJour());
+const resteSession=s=>S.jour.date===auj()&&S.jour.n>=(s.seances||3)?0:Math.max(0,(s.min||15)*60-tempsJour());
 let touche=Date.now();["pointerdown","keydown","scroll"].forEach(e=>addEventListener(e,()=>{touche=Date.now()},{passive:true}));
 function lienSession(){const s=sessionJour();if(!s)return"";const r=resteSession(s);
  return `<a class="btn lien" id="lien-session" href="../session.html">${r?"Session : encore "+Math.ceil(r/60)+" min":"Session finie : débloquer"}</a>`}
