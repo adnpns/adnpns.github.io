@@ -10,13 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik+Mono+One&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="code/app.css">
 <style>
-.pas{border:2px solid var(--encre);padding:16px;margin:16px 0 0}.pas h2{margin:0 0 8px}
-.pas.ok{border-color:var(--vert)}.pas.ok h2{color:var(--vert)}
-.pas .gros{margin:14px 0 0;display:flex;align-items:center;justify-content:center;text-decoration:none}
-.pas a.txt,.bas a,.bas button{display:inline-flex;align-items:center;min-height:44px;color:var(--encre);text-decoration:underline;text-underline-offset:4px}
-.tache{font-size:21px;font-weight:600;line-height:1.25}.mini{margin-top:8px}
+.lien-gros{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.bas a,.bas button{display:inline-flex;align-items:center;min-height:44px;color:var(--encre);text-decoration:underline;text-underline-offset:4px}
 button:disabled{opacity:.45}.bas{margin-top:22px;display:flex;flex-direction:column;align-items:flex-start}
-select{font:inherit;font-size:17px;width:100%;min-height:48px;border:2px solid var(--encre);background:transparent;color:var(--encre);border-radius:0;padding:0 8px;margin-top:10px}
 .duree{display:flex;gap:8px;margin-top:14px}.duree button{flex:1;min-height:48px;border:2px solid var(--encre)}.duree button[aria-pressed=true]{background:var(--encre);color:var(--ecru)}
 ol{padding-left:24px}ol li{margin:10px 0}code{background:#E2D9CC;padding:1px 5px;overflow-wrap:anywhere}
 </style>
@@ -24,72 +20,39 @@ ol{padding-left:24px}ol li{margin:10px 0}code{background:#E2D9CC;padding:1px 5px
 <body>
 <main id="app"></main>
 <script>
-// Session du jour (27/12/2026) : code de la route + UNE action du QG, puis le raccourci iPhone « Débloquer ».
-// Lit seulement ce que l'appli Code et le QG gardent déjà dans ce navigateur. Hors de /code/ exprès : son cache hors ligne remplacerait l'accueil par cette page.
+// Session du jour : 10 ou 15 min réelles sur l'appli Code, puis le raccourci iPhone « Débloquer » (qui arrête Foqos).
+// Le temps est compté par code/app.js dans « session-temps ». Hors de /code/ exprès : son cache hors ligne remplacerait l'accueil par cette page.
 (function(){
-const app=document.getElementById("app"),CLE="session-v1",ATTENTE=5*60e3,PAUSE=60e3,RACCOURCI="Débloquer";
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app=document.getElementById("app"),CLE="session-v1",PAUSE=60e3,RACCOURCI="Débloquer";
 const lire=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const auj=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-let S,ecranInstall=location.hash==="#installer";
-function charger(){S=lire(CLE)||{};if(S.jour!==auj())S={jour:auj(),but:S.but||2}}
+let S,aide=location.hash==="#installer";
+function charger(){const v=lire(CLE)||{},min=v.min===15?15:10;S=v.jour===auj()?Object.assign(v,{min}):{jour:auj(),min};sauver()}
 const sauver=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
-const seances=()=>{const c=lire("code-adrien-v1");return c&&c.jour&&c.jour.date===auj()?c.jour.n||0:0};
-const texte=x=>String(Array.isArray(x)?x[0]||"":x||"").replace(/<[^>]*>/g,"");
-function taches(){const q=lire("qgk_cache_commun");if(!q||!Array.isArray(q.taches))return null;
- let n1=null;try{const b=JSON.parse(q.etat["brief/"+auj()]);n1=b.n1;(b.notifs||[]).forEach(n=>{const m=String(n.click||"").match(/#t-([^&#]+)$/);if(m&&!n1)n1=decodeURIComponent(m[1])})}catch(e){}
- const l=q.taches.filter(t=>t.statut==="a_faire"||t.statut==="en_cours").sort((a,b)=>(b.id===n1)-(a.id===n1)||(b.statut==="en_cours")-(a.statut==="en_cours")||(a.priorite||9)-(b.priorite||9)||String(a.echeance||"9").localeCompare(String(b.echeance||"9")));
- return {toutes:q.taches,choix:l.slice(0,5)}}
-const lancer=()=>{location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)};
-const reste=(debut,duree)=>Math.max(0,debut+duree-Date.now());
-const mmss=ms=>{const s=Math.ceil(ms/1e3);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-function rendre(){charger();if(ecranInstall)return installer();
- const n=seances(),codeOk=n>=S.but,T=taches();let t=null;
- if(T){t=T.toutes.find(x=>x.id===S.tache)||null;if(!t&&T.choix[0]){t=T.choix[0];S.tache=t.id;sauver()}}
- if(t&&t.statut==="fait"&&!S.action){S.action=true;sauver()}
- const f=t&&t.fiche||{},mini=texte(f.mini)||texte(f.etapes),fini=codeOk&&S.action;
- let qg;
- if(S.action)qg=`<p>${t?esc(t.titre):"Ton action du jour"}. C'est fait.</p>`;
- else if(!T)qg=`<p>Ouvre le QG une fois ici, avec ton code, puis reviens. Ta tâche s'affichera toute seule.</p><a class="gros" href="../qg-d4bd3c8e/pilote.html">Ouvrir le QG</a>`;
- else if(!t)qg=`<p>Aucune tâche ouverte dans le QG. Rien à faire ici.</p><button class="gros" data-a="valider">Continuer</button>`;
- else qg=`<p class="tache">${esc(t.titre)}</p>${mini?`<p class="mini"><b>Juste ça :</b> ${esc(mini)}</p>`:""}
-  ${S.debut?`<button class="gros" data-a="valider" id="valider"></button>`:`<button class="gros" data-a="commencer">Je commence</button>
-  ${T.choix.length>1?`<select aria-label="Choisir une autre tâche">${(T.choix.some(x=>x.id===t.id)?T.choix:[t].concat(T.choix)).map(x=>`<option value="${esc(x.id)}"${x.id===t.id?" selected":""}>${esc(x.titre)}</option>`).join("")}</select>`:""}`}
-  <a class="txt" href="../qg-d4bd3c8e/pilote.html#t-${encodeURIComponent(t.id)}">Ouvrir la fiche dans le QG</a>`;
- app.innerHTML=`<h1>${fini?"C'est fait.":"Session du jour"}</h1>
- ${fini?`<p class="phrase">Ton iPhone est à toi jusqu'à demain.</p><button class="gros" data-a="debloquer">Débloquer mon iPhone</button>`
- :`<div class="duree" role="group" aria-label="Durée">${[[2,"15 min"],[3,"20 min"],[4,"30 min"]].map(d=>`<button data-but="${d[0]}" aria-pressed="${S.but===d[0]}">${d[1]}</button>`).join("")}</div>`}
- <section class="pas ${codeOk?"ok":""}"><h2>1. Code de la route</h2><p>${Math.min(n,S.but)} séance${Math.min(n,S.but)>1?"s":""} sur ${S.but}</p>${codeOk?"":`<a class="gros" href="code/">Faire une séance</a>`}</section>
- <section class="pas ${S.action?"ok":""}"><h2>2. Une action du QG</h2>${qg}</section>
- <div class="bas">${fini?"":`<button data-a="urgence" id="urgence"></button>`}<a href="#installer">Installer le blocage</a></div>`;
- tic()}
-function tic(){const v=document.getElementById("valider"),u=document.getElementById("urgence");
- if(v){const r=reste(S.debut,ATTENTE);v.disabled=r>0;v.textContent=r?"Encore "+mmss(r):"C'est fait"}
- if(u){const r=S.urgence?reste(S.urgence,PAUSE):0;u.disabled=r>0;u.textContent=!S.urgence?"J'ai une urgence":r?"Déblocage possible dans "+mmss(r):"Débloquer pour urgence"}}
-function installer(){const url=location.origin+location.pathname;
- app.innerHTML=`<h1>Installer</h1><p>À faire une fois, dans l'app Raccourcis. Les noms des actions peuvent varier un peu selon ta version d'iOS.</p>
- <h2>A. Le raccourci « Débloquer »</h2><ol><li>Nouveau raccourci, nommé exactement <code>${RACCOURCI}</code>.</li><li>Action <b>Formater la date</b> : Date actuelle, format personnalisé <code>yyyy-MM-dd</code>.</li><li>Action <b>Enregistrer le fichier</b> : la date formatée, dans le dossier Shortcuts d'iCloud Drive. Désactive « Demander où enregistrer », chemin <code>verrou.txt</code>, active « Écraser si le fichier existe ».</li></ol>
+const fait=()=>{const t=lire("session-temps");return t&&t.jour===auj()?t.s||0:0};
+const mmss=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+const attente=()=>S.urgence?Math.max(0,Math.ceil((S.urgence+PAUSE-Date.now())/1e3)):0;
+function rendre(){charger();if(aide)return installer();
+ const s=fait(),but=S.min*60,fini=s>=but;
+ app.innerHTML=fini?`<h1>C'est fait.</h1><p class="phrase">Ton iPhone est à toi jusqu'à demain.</p><button class="gros" data-a="debloquer">Débloquer mon iPhone</button>`
+ :`<h1>${S.min} min de code</h1><p class="phrase">${s?"Encore "+mmss(but-s)+" et tout se débloque.":"Ensuite, tout se débloque."}</p>
+ <div class="barre" role="progressbar" aria-label="Temps fait" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(s/but*100)}"><i style="width:${s/but*100}%"></i></div>
+ <a class="gros lien-gros" href="code/">${s?"Continuer":"Commencer"}</a>
+ <div class="duree" role="group" aria-label="Durée">${[10,15].map(m=>`<button data-min="${m}" aria-pressed="${S.min===m}">${m} min</button>`).join("")}</div>`;
+ app.innerHTML+=`<div class="bas">${fini?"":`<button data-a="urgence" id="urgence"></button>`}<a href="#installer">Comment ça marche</a></div>`;tic()}
+function tic(){const u=document.getElementById("urgence");if(!u)return;const r=attente();u.disabled=r>0;u.textContent=!S.urgence?"J'ai une urgence":r?"Déblocage possible dans "+mmss(r):"Débloquer pour urgence"}
+function installer(){app.innerHTML=`<h1>Comment ça marche</h1><ol><li>Foqos bloque tout chaque matin, sauf les apps que tu as autorisées.</li><li>Tu fais tes minutes de code ici. Le compteur s'arrête si tu quittes l'appli ou si tu ne touches plus l'écran.</li><li>Le bouton lance le raccourci <b>${RACCOURCI}</b>, qui arrête la session Foqos.</li></ol>
  <button class="gros" data-a="debloquer">Tester « Débloquer »</button>
- <h2>B. Le raccourci « Verrou »</h2><ol><li>Nouveau raccourci, nommé <code>Verrou</code>.</li><li>Action <b>Obtenir le fichier</b> du dossier Shortcuts : <code>verrou.txt</code>. Désactive « Erreur si introuvable ».</li><li>Action <b>Obtenir le texte de l'entrée</b> : ce fichier.</li><li>Action <b>Formater la date</b> : Date actuelle, <code>yyyy-MM-dd</code>.</li><li>Action <b>Si</b> : le texte <b>ne contient pas</b> la date formatée.</li><li>Dans le Si, action <b>Ouvrir les URL</b> avec l'adresse ci-dessous.</li></ol>
- <button class="gros" data-a="copier">Copier l'adresse</button><p><code id="adresse">${esc(url)}</code></p>
- <h2>C. L'automatisation</h2><ol><li>Onglet Automatisation, <b>+</b>, <b>App</b>.</li><li>Coche toutes tes apps, sauf <b>Safari</b> et <b>Raccourcis</b> (la session en a besoin), <b>Téléphone</b> et ta <b>banque</b>.</li><li>Choisis « Est ouverte » et « Exécuter immédiatement ».</li><li>Action : lancer le raccourci <b>Verrou</b>.</li></ol>
- <p>Une app installée plus tard n'est pas bloquée tant que tu ne l'ajoutes pas ici.</p>
- <h2>D. Garder ta progression du code</h2><p>L'icône Code de ton écran d'accueil a sa propre mémoire, séparée de Safari. Dans cette icône : Réglages, « Copier ma progression ». Puis dans Safari : Réglages de l'appli Code, « Coller ma progression ». Ensuite, joue dans Safari.</p>
+ <h2>Garder ta progression</h2><p>L'icône Code de ton écran d'accueil a sa propre mémoire. Dans cette icône : Réglages, « Copier ma progression ». Puis dans Safari : Réglages de l'appli Code, « Coller ma progression ».</p>
  <a class="btn lien" href="#">Retour à la session</a>`}
-app.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.but){charger();S.but=+b.dataset.but;sauver();return rendre()}
- const a=b.dataset.a;if(!a)return;
- if(a==="copier"){const u=document.getElementById("adresse").textContent;try{await navigator.clipboard.writeText(u);b.textContent="Copié"}catch(x){prompt("Copie cette adresse :",u)}return}
- if(a==="debloquer")return lancer();
- charger();
- if(a==="commencer")S.debut=Date.now();
- if(a==="valider")S.action=true;
- if(a==="urgence"){if(S.urgence&&!reste(S.urgence,PAUSE))return lancer();S.urgence=Date.now()}
- sauver();rendre()});
-app.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){charger();S.tache=e.target.value;sauver();rendre()}});
-addEventListener("hashchange",()=>{ecranInstall=location.hash==="#installer";rendre();scrollTo(0,0)});
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;charger();
+ if(b.dataset.min){S.min=+b.dataset.min;sauver();return rendre()}
+ const lancer=()=>{location.href="shortcuts://run-shortcut?name="+encodeURIComponent(RACCOURCI)};
+ if(b.dataset.a==="debloquer")return lancer();
+ if(b.dataset.a==="urgence"){if(S.urgence&&!attente())return lancer();S.urgence=Date.now();sauver();tic()}});
+addEventListener("hashchange",()=>{aide=location.hash==="#installer";rendre();scrollTo(0,0)});
 addEventListener("pageshow",rendre);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!ecranInstall)rendre()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)rendre()});
 setInterval(()=>{if(S.jour!==auj())rendre();else tic()},1000);
 rendre();
 })();

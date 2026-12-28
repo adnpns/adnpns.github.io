@@ -108,9 +108,19 @@ function bandeaux(){if(!E)return"";let h="";
  if(E.dette&&!E.dette.vu&&E.dette.perdant===QUI)h+=`<div class="defi"><b class="m petit">Semaine perdue</b><br>Ton gage : ${esc(E.dette.gage)}.<br><button data-act="gagevu">C'est noté</button></div>`;
  return h}
 
-// ---- retour vers la session du jour (../session.html), seulement si elle a été ouverte aujourd'hui dans ce navigateur
-function lienSession(){let s=null;try{s=JSON.parse(localStorage.getItem("session-v1"))}catch(e){}
- return !COACH&&s&&s.jour===auj()?`<a class="btn lien" href="../session.html">Retour à ma session</a>`:""}
+// ---- session du jour (../session.html) : temps réel passé ici, compté seulement écran visible et touché depuis moins de 45 s
+const lireLS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const tempsJour=()=>{const t=lireLS("session-temps");return t&&t.jour===auj()?t.s||0:0};
+const sessionJour=()=>{const s=COACH?null:lireLS("session-v1");return s&&s.jour===auj()?s:null};
+const resteSession=s=>Math.max(0,(s.min||10)*60-tempsJour());
+let touche=Date.now();["pointerdown","keydown","scroll"].forEach(e=>addEventListener(e,()=>{touche=Date.now()},{passive:true}));
+function lienSession(){const s=sessionJour();if(!s)return"";const r=resteSession(s);
+ return `<a class="btn lien" id="lien-session" href="../session.html">${r?"Session : encore "+Math.ceil(r/60)+" min":"Session finie : débloquer"}</a>`}
+if(!COACH)setInterval(()=>{if(document.hidden||Date.now()-touche>45e3)return;
+ const s=sessionJour(),avant=s?resteSession(s):0;
+ try{localStorage.setItem("session-temps",JSON.stringify({jour:auj(),s:tempsJour()+1}))}catch(e){}
+ if(!s)return;const r=resteSession(s),l=document.getElementById("lien-session");if(l)l.outerHTML=lienSession();
+ if(avant&&!r)toast("Session finie : tu peux débloquer")},1000);
 
 // ---- accueil
 const PHRASES0=["Zéro jour. Tout le monde commence piéton.","Le code ne va pas s'apprendre tout seul pendant que tu scrolles."];
