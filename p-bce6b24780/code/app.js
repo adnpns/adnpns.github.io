@@ -1,7 +1,8 @@
 // Appli « Code » d'Adrien, v2 (15/12/2026) : jeux + examen blanc, plan express, démarches, conduite, Jour J, duo avec Pauline, garage, boss du dimanche.
 // Tout reste dans le téléphone (localStorage) ; seuls les scores et statuts du duo partent dans la petite base Apps Script (code-route/duo).
 (function(){
-const D=window.CODE_DATA,P=window.PERMIS,JJ=window.JOURJ,$=s=>document.querySelector(s),app=$("#app");
+const D=window.CODE_DATA,COURS=window.COURS,APP=window.APPRENDRE,PPLUS=window.PANNEAUX_PLUS,P=window.PERMIS,JJ=window.JOURJ,$=s=>document.querySelector(s),app=$("#app");
+D.quiz=D.quiz.concat(window.PLUS);
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const melange=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const hasard=a=>a[Math.random()*a.length|0];
@@ -55,6 +56,8 @@ function noter(id,ok,th){const b=S.boites[id]||{b:0,due:0};const today=jourN(auj
  b.due=today+INTER[b.b];b.vu=today;S.boites[id]=b}
 function choisir(liste,n){const today=jourN(auj());const rate=[],neuf=[],dues=[],autres=[];
  melange(liste).forEach(q=>{const b=S.boites[q.id];if(!b)neuf.push(q);else if(b.b<=2&&b.due<=today)rate.push(q);else if(b.due<=today)dues.push(q);else autres.push(q)});
+ // questions jamais vues : une plus dure, une plus simple, en alternance
+ const dur=neuf.filter(q=>q.n===2),simple=neuf.filter(q=>q.n!==2);neuf.length=0;while(dur.length||simple.length){if(dur.length)neuf.push(dur.shift());if(simple.length)neuf.push(simple.shift())}
  const nRate=Math.min(rate.length,Math.ceil(n*.4));
  return rate.slice(0,nRate).concat(neuf,dues,rate.slice(nRate),autres).slice(0,n)}
 const parId=id=>{const q=D.quiz.find(x=>x.id===id);if(q)return {type:"q",q};const s=D.situations.find(x=>x.id===id);return s?{type:"s",q:Object.assign({th:"situation"},s)}:null};
@@ -158,7 +161,7 @@ function accueil(){charger();if(COACH)return coachAccueil();
  ${lienSession()}${defiH}${bandeaux()}
  ${carteJour()}
  <h2>S'entraîner</h2>
- <div class="menu">${ligneMenu("flash","Série flash","5 questions")}${ligneMenu("panneaux","Panneaux","10 à glisser")}${ligneMenu("chrono","Chrono",S.records.chrono?"record "+S.records.chrono:"60 secondes")}${ligneMenu("situations","Tu fais quoi ?","5 situations")}${ligneMenu(lock?"verrou":"examen","Examen blanc",lock?"encore "+(D.niveaux[2][0]-S.xp)+" XP":"40 questions")}${ligneMenu("boss","Boss du dimanche",new Date().getDay()===0?(bossFait()?"déjà affronté":"aujourd'hui"):(x=>x===1?"demain":"dans "+x+" jours")(7-new Date().getDay()))}</div>
+ <div class="menu">${ligneMenu("lecons","Les leçons","10 thèmes")}${ligneMenu("flash","Série flash","5 questions")}${ligneMenu("panneaux","Panneaux","10 à glisser")}${ligneMenu("chrono","Chrono",S.records.chrono?"record "+S.records.chrono:"60 secondes")}${ligneMenu("situations","Tu fais quoi ?","5 situations")}${ligneMenu(lock?"verrou":"examen","Examen blanc",lock?"encore "+(D.niveaux[2][0]-S.xp)+" XP":"40 questions")}${ligneMenu("boss","Boss du dimanche",new Date().getDay()===0?(bossFait()?"déjà affronté":"aujourd'hui"):(x=>x===1?"demain":"dans "+x+" jours")(7-new Date().getDay()))}</div>
  <h2>Le permis</h2>
  <div class="tuiles">${tuile("permis","Démarches","étapes faites",nd,P.etapes.length,"bleu")}${tuile("conduite","Conduite","heures de leçon",S.heures,P.heuresEVS,"papier")}${tuile("jourj","Jour J","cartes sues",Object.values(S.jj).filter(x=>x).length,100,"rouge")}</div>
  <h2>Le reste</h2>
@@ -185,10 +188,13 @@ function coachAccueil(){const a=(E&&E.joueurs&&E.joueurs.adrien)||{},serie=a.ser
  <p class="aide">Chaque bonne réponse compte aussi pour ton classement de la semaine.</p>`)}
 
 // ---- moteur de questions (série flash, thème, situations, examen, boss, défi, duel)
-function partieQuestions(items,mode,ctx){let i=0,score=0,combo=0,xp=0;const erreurs=[],rep=[];const exam=mode==="examen";enJeu=true;vue="jeu";
- function montre(){const it=items[i],q=it.q,multi=q.ok.length>1;let choix=new Set();
-  const prog=items.length<=10?`<div class="prog">${items.map((_,k)=>`<i class="${k<i?(rep[k]?"ok":"ko"):k===i?"cur":""}"></i>`).join("")}</div>`:`<div class="barre" style="margin:10px 0 14px"><i style="width:${i/items.length*100}%;background:var(--bleu)"></i></div>`;
-  ecran(`${haut((ctx?({defi:"Défi · ",duel:"Duel · ",boss:"Boss · "}[ctx.type]||""):"")+(i+1)+"/"+items.length)}${prog}
+// pourquoi + à retenir, sous chaque réponse
+const apprendre=id=>{const a=APP[id];return a?`<p class="pk"><b>Pourquoi</b>${esc(a[0])}</p>${a[1]?`<p class="astuce"><b>À retenir</b>${esc(a[1])}</p>`:""}`:""};
+// hors examen, défi et duel : une question ratée revient à la fin de la série (sans compter dans le score)
+function partieQuestions(items,mode,ctx){items=items.slice();const N=items.length,rejoue=!ctx&&["flash","theme","situations"].includes(mode);let i=0,score=0,combo=0,xp=0;const erreurs=[],rep=[];const exam=mode==="examen";enJeu=true;vue="jeu";
+ function montre(){const it=items[i],q=it.q,bis=i>=N,multi=q.ok.length>1;let choix=new Set();
+  const prog=N<=10?`<div class="prog">${items.slice(0,N).map((_,k)=>`<i class="${k<i?(rep[k]?"ok":"ko"):k===i?"cur":""}"></i>`).join("")}</div>`:`<div class="barre" style="margin:10px 0 14px"><i style="width:${i/N*100}%;background:var(--bleu)"></i></div>`;
+  ecran(`${haut((ctx?({defi:"Défi · ",duel:"Duel · ",boss:"Boss · "}[ctx.type]||""):"")+(bis?"On la refait · "+(i-N+1)+"/"+(items.length-N):(i+1)+"/"+N))}${prog}
    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="m petit gris">${esc(D.themes[q.th]||"Situation")}</span>${exam?"":`<span class="combo" id="combo">${combo>1?"×"+combo:""}</span>`}</div>
    ${it.type==="s"?window.sceneSVG(q.scene):""}
    <div class="q" role="heading" aria-level="1">${esc(q.q)}</div>${multi?'<div class="multi">Plusieurs réponses possibles</div>':""}
@@ -201,19 +207,19 @@ function partieQuestions(items,mode,ctx){let i=0,score=0,combo=0,xp=0;const erre
    if(!multi&&!exam)corriger()});
   val.onclick=()=>{if(!fini&&choix.size)corriger()};
   function corriger(){fini=true;const ok=q.ok.length===choix.size&&q.ok.every(k=>choix.has(k));rep[i]=ok;
-   noter(q.id,ok,q.th);
-   if(ok){score++;combo++;xp+=10+(combo>=3?5:0)}else{combo=0;erreurs.push({q,choix:[...choix]})}
+   if(!bis)noter(q.id,ok,q.th);
+   if(bis){if(!ok)combo=0}else if(ok){score++;combo++;xp+=10+(combo>=3?5:0)}else{combo=0;erreurs.push({q,choix:[...choix]});if(rejoue)items.push(it)}
    if(exam){i++;i<items.length?montre():fin();return}
    opts.forEach(x=>{const k=+x.dataset.k;x.classList.remove("sel");if(q.ok.includes(k))x.classList.add(choix.has(k)?"bon":"manque");else if(choix.has(k))x.classList.add("faux")});
    const c=$("#combo");if(c){c.textContent=combo>1?"×"+combo:"";if(ok&&combo>1){c.classList.remove("saute");void c.offsetWidth;c.classList.add("saute")}}
    if(!ok)$(".opts").classList.add("tremble");
-   $("#retour").innerHTML=`<div class="retour-q"><div class="verdict ${ok?"ok":""}">${ok?hasard(["Bien vu.","Exact.","Propre.","Validé."]):"Raté."}</div>${ok?"":`<div class="vanne">« ${esc(q.v)} »</div>`}<div class="expl">${esc(q.x)}</div></div>`;
+   $("#retour").innerHTML=`<div class="retour-q"><div class="verdict ${ok?"ok":""}">${ok?hasard(["Bien vu.","Exact.","Propre.","Validé."]):"Raté."}</div>${ok?"":`<div class="vanne">« ${esc(q.v)} »</div>`}<div class="expl">${esc(q.x)}</div>${apprendre(q.id)}${!ok&&rejoue&&!bis?'<p class="aide">Elle revient à la fin de la série.</p>':""}</div>`;
    val.hidden=false;val.disabled=false;val.textContent=i+1<items.length?"Suivant":"Voir mon score";
    val.onclick=()=>{i++;i<items.length?montre():fin()};
    $("#retour").scrollIntoView({behavior:"smooth",block:"nearest"})}
  }
  function fin(){if(exam){S.examens.push(score);S.examens=S.examens.slice(-20)}
-  terminer({mode,score,total:items.length,xp,ctx,ids:items.map(x=>x.q.id),erreurs:erreurs.map(e=>({q:e.q.q,r:e.q.ok.map(k=>e.q.a[k]).join(" + "),x:e.q.x}))})}
+  terminer({mode,score,total:N,xp,ctx,ids:items.slice(0,N).map(x=>x.q.id),erreurs:erreurs.map(e=>({q:e.q.q,r:e.q.ok.map(k=>e.q.a[k]).join(" + "),x:e.q.x,id:e.q.id}))})}
  montre()}
 
 // ---- panneaux en swipe
@@ -228,11 +234,10 @@ function partiePanneaux(){const liste=choisir(D.panneaux,10).map(p=>({p,vraiGauc
   const rep=c=>{if(fini)return;fini=true;const ok=(c==="g")===it.vraiGauche;it.ok=ok;noter(p.id,ok,"panneau");
    carte.style.transform=`translateX(${c==="g"?-60:60}px) rotate(${c==="g"?-8:8}deg)`;
    app.querySelector(`.cote.${c}`).classList.add("vu");
-   if(ok){score++;combo++;xp+=10+(combo>=3?5:0)}else{combo=0;carte.classList.add("tremble");erreurs.push({q:"Panneau",r:p.nom,x:"Le piège était : « "+p.piege+" »."})}
+   if(ok){score++;combo++;xp+=10+(combo>=3?5:0)}else{combo=0;carte.classList.add("tremble");erreurs.push({q:"Panneau",r:p.nom,x:(PPLUS[p.id]||"")+" Le piège était : « "+p.piege+" »."})}
    const cb=$("#combo");cb.textContent=combo>1?"×"+combo:"";if(ok&&combo>1)cb.classList.add("saute");
-   $("#retour").innerHTML=`<div class="retour-q"><div class="verdict ${ok?"ok":""}">${ok?"Exact.":"Raté."}</div><div class="expl">${esc(p.nom)}.</div></div>`;
-   const s=$("#suiv");s.hidden=false;s.textContent=i<9?"Suivant":"Voir mon score";s.onclick=()=>{i++;i<10?montre():terminer({mode:"panneaux",score,total:10,xp,erreurs})};
-   if(ok)setTimeout(()=>{if(app.contains(s)&&i<10)s.click()},900)};
+   $("#retour").innerHTML=`<div class="retour-q"><div class="verdict ${ok?"ok":""}">${ok?"Exact.":"Raté."}</div><div class="expl">${esc(p.nom)}.</div>${PPLUS[p.id]?`<p class="astuce"><b>Comment le lire</b>${esc(PPLUS[p.id])}</p>`:""}</div>`;
+   const s=$("#suiv");s.hidden=false;s.textContent=i<9?"Suivant":"Voir mon score";s.onclick=()=>{i++;i<10?montre():terminer({mode:"panneaux",score,total:10,xp,erreurs})};$("#retour").scrollIntoView({behavior:"smooth",block:"nearest"})};
   app.querySelectorAll(".cote").forEach(b=>b.onclick=()=>rep(b.dataset.c));
   carte.addEventListener("pointerdown",e=>{if(fini)return;x0=e.clientX;carte.setPointerCapture(e.pointerId);carte.style.transition="none"});
   carte.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;carte.style.transform=`translateX(${dx}px) rotate(${dx/14}deg)`});
@@ -291,8 +296,8 @@ function terminer(r){enJeu=false;vue="fin";const avant=niveau().i,a=auj();
   ${monte?`<p class="fin-txt niv">Nouveau niveau : ${esc(n.nom)}.${P.couleurs.some(c=>c[0]===n.i)||P.accessoires.some(x=>x[1]===n.i)?" Nouveauté dans ton garage.":""}</p>`:""}
   <div class="stats"><div><b>+${gain}</b><span>XP</span></div><div><b>${S.serie.cur}</b><span>jours d'affilée</span></div><div><b>${COACH?pts("pauline"):pret()+"%"}</b><span>${COACH?"points semaine":"prêt"}</span></div></div>
   <div class="actions"><button class="gros" id="rejouer">Rejouer</button>${peutDefier?`<button class="btn" id="defiduo">Défier ${LUI}</button>`:""}</div><div class="liens-fin"><button id="partage">Envoyer mon score</button><button data-go="accueil">Accueil</button></div>${lienSession()}
-  ${r.erreurs.length?`<div class="erreurs"><h2>Retiens ça</h2>${r.erreurs.map(e=>`<div class="err"><div class="qq">${esc(e.q)}</div><div class="rr">${esc(e.r)}</div><div class="expl">${esc(e.x)}</div></div>`).join("")}</div>`:""}`);
- $("#rejouer").onclick=()=>aller(["boss"].includes(r.mode)?"accueil":r.mode);
+  ${r.erreurs.length?`<div class="erreurs"><h2>Retiens ça</h2>${r.erreurs.map(e=>`<div class="err"><div class="qq">${esc(e.q)}</div><div class="rr">${esc(e.r)}</div><div class="expl">${esc(e.x)}</div>${e.id?apprendre(e.id):""}</div>`).join("")}</div>`:""}`);
+ $("#rejouer").onclick=()=>r.mode==="theme"&&THEME?quizTheme(THEME):aller(["boss"].includes(r.mode)?"accueil":r.mode);
  if(peutDefier)$("#defiduo").onclick=e=>{duo("defi_creer",{id:uid(),mode:r.mode,ids:r.ids,cible:Math.max(1,r.score),total:r.total,mot:""});e.target.disabled=true;e.target.textContent="Défi envoyé à "+LUI};
  $("#partage").onclick=async()=>{const url=location.origin+location.pathname+"?defi="+r.score+"-"+(r.total||0)+"-"+(["flash","panneaux","chrono","situations","examen"].includes(r.mode)?r.mode:"flash");
   const txt=`Code de la route : ${r.score}${r.total?"/"+r.total:" points"} en ${nomJeu}, ${S.serie.cur} jour${S.serie.cur>1?"s":""} d'affilée. À toi de battre ça :`;
@@ -449,8 +454,19 @@ function revisions(){vue="revisions";const tous=D.quiz.concat(D.situations);cons
  ecran(`${haut()}<h1>Mes erreurs</h1>
   ${th.length?`<h2>Points faibles</h2>${th.map(t=>`<div class="faible"><span>${esc(D.themes[t[0]])}</span><span class="m petit">${t[1]} erreur${t[1]>1?"s":""}</span></div>`).join("")}`:""}
   <h2>À revoir (${rates.length})</h2>
-  ${rates.length?rates.map(q=>`<div class="err"><div class="qq">${esc(q.q)}</div><div class="rr">${esc(q.ok.map(k=>q.a[k]).join(" + "))}</div><div class="expl">${esc(q.x)}</div></div>`).join(""):'<p class="aide">Rien pour l\'instant. Joue une série et tes erreurs viendront ici, avec leur explication.</p>'}
+  ${rates.length?rates.map(q=>`<div class="err"><div class="qq">${esc(q.q)}</div><div class="rr">${esc(q.ok.map(k=>q.a[k]).join(" + "))}</div><div class="expl">${esc(q.x)}</div>${apprendre(q.id)}</div>`).join(""):'<p class="aide">Rien pour l\'instant. Joue une série et tes erreurs viendront ici, avec leur explication.</p>'}
   ${rates.length?'<button class="gros" data-go="flash">Les retravailler</button>':""}`)}
+
+// ---- leçons : lire d'abord, répondre ensuite
+let THEME=null;
+const quizTheme=th=>{THEME=th;const l=D.quiz.filter(q=>q.th===th);return partieQuestions(choisir(l,5).map(q=>({type:"q",q})),"theme")};
+function lecon(th){vue="lecon";THEME=th;const c=COURS[th];
+ ecran(`${haut(esc(D.themes[th]))}<h1>${esc(c[0])}</h1><p class="aide">Lis ces ${c[1].length} points, puis réponds à 5 questions dessus.</p>
+ <ol class="lecon">${c[1].map(l=>`<li><b>${esc(l[0])}</b><span>${esc(l[1])}</span></li>`).join("")}</ol>
+ <button class="gros" id="go">J'ai lu, 5 questions</button><div class="liens-fin"><button data-go="lecons">Toutes les leçons</button></div>`);
+ $("#go").onclick=()=>quizTheme(th)}
+function lecons(){vue="lecons";
+ ecran(`${haut()}<h1>Les leçons</h1><p class="aide">Une minute de lecture, puis 5 questions sur le même thème.</p><div class="menu">${THS.map(t=>{const l=D.quiz.filter(q=>q.th===t);return ligneMenu("lecon:"+t,D.themes[t],l.filter(q=>(S.boites[q.id]||{}).b>=3).length+"/"+l.length+" sues")}).join("")}</div>`)}
 
 // ---- réglages
 function reglages(){vue="reglages";ecran(`${haut()}<h1>Réglages</h1>
@@ -473,7 +489,9 @@ function reglages(){vue="reglages";ecran(`${haut()}<h1>Réglages</h1>
 // ---- navigation
 function aller(m,garder){enJeu=false;if(!garder||m!==vue)vue=m;
  if(m==="flash")return partieQuestions(tirage("flash"),"flash");
- if(m==="theme"){const th=planDu(auj()).theme;let l=D.quiz.filter(q=>q.th===th);return partieQuestions(choisir(l.length>=5?l:D.quiz,5).map(q=>({type:"q",q})),"theme")}
+ if(m==="theme")return lecon(planDu(auj()).theme);
+ if(m==="lecons")return lecons();
+ if(m.startsWith("lecon:")&&COURS[m.slice(6)])return lecon(m.slice(6));
  if(m==="situations")return partieQuestions(tirage("situations"),"situations");
  if(m==="examen"){const qs2=melange(D.quiz).slice(0,30).map(q=>({type:"q",q})).concat(melange(D.situations).slice(0,10).map(q=>({type:"s",q:Object.assign({th:"situation"},q)})));return partieQuestions(melange(qs2),"examen")}
  if(m==="panneaux")return partiePanneaux();

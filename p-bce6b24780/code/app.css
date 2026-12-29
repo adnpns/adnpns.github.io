@@ -290,3 +290,12 @@ p,h2,.q,.jj-q{text-wrap:pretty}
 .etape.retard .petit{color:var(--rouge-txt);font-weight:700}
 .face-l em{font-family:var(--mono);font-style:normal;font-weight:400;font-size:26px;letter-spacing:-.05em;margin-left:4px}
 @media (max-width:360px){.menu b{font-size:19px;white-space:nowrap}.menu span{font-size:15px}}
+
+/* 29/12 : apprendre (pourquoi, à retenir, leçons) */
+.pk,.astuce{font-size:17px;line-height:1.4;margin:12px 0 0}
+.pk b,.astuce b{display:block;font-weight:700}
+.astuce{border-top:2px solid var(--encre);padding-top:10px}
+.astuce b{color:var(--bleu)}
+.lecon{list-style:none;margin:18px 0 0;padding:0}
+.lecon li{border-top:2px solid var(--encre);padding:12px 0 14px;font-size:18px;line-height:1.4}
+.lecon b{display:block;font-size:20px;font-weight:700;margin-bottom:2px}
