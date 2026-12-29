@@ -303,9 +303,9 @@
     [/stock|étiquette|avis prix|ADN\d{3}|inventaire|\bréfs?\b|floor|cuirs?\b|grosses pièces/i, "📊 Suivi ADN (stock, prix)", GS + "1RjJ8-o_KHMBeGc-_9ZjtHtQKCQWPwatBJQgtV6T2iMg/edit"],
     [/Pauline|dépôt/i, "📊 Suivi Adrien & Po", GS + "1M7l-TH8AFx81MViSX--SsDI8_J0-x18-oUSC8iQt22g/edit"],
     [/stories|stickers|photo de profil|posts? .*marque/i, "🎨 DA ADN prête à utiliser", GD + "drive/folders/1YQCJGJlOl3u2b87YvMU3Mc-ZsincdWGW"],
-    [/insta/i, "📷 Instagram", "https://www.instagram.com/"],
+    [/insta(gram)?/i, "📷 Instagram", "https://www.instagram.com/"],
     [/vinted/i, "🛍 Vinted", "https://www.vinted.fr/"],
-    [/bijou/i, "💍 Page des lockets (dernière fouille)", "https://claude.ai/artifact/CEwCcLRqerWPMYpMEw27H3"],
+    [/bijou|médaillon|locket/i, "💍 Page des lockets (dernière fouille)", "https://claude.ai/artifact/CEwCcLRqerWPMYpMEw27H3"],
     [/leboncoin|ikea/i, "📁 Annonces Leboncoin IKEA", GD + "drive/folders/1RImg5WaCBB9Jsoed-bxXubPAnfNOAYAn"],
     [/leboncoin|ikea/i, "📢 Déposer sur Leboncoin", "https://www.leboncoin.fr/deposer-une-annonce"],
     [/urssaf/i, "🏛 URSSAF", "https://www.urssaf.fr/accueil/se-connecter.html"],
@@ -315,10 +315,10 @@
     [/soutien psy|\bpsy\b/i, "🧠 Mon soutien psy", "https://monsoutienpsy.ameli.fr/"],
     [/navigo|solidarité transport/i, "🚇 Solidarité Transport", "https://www.iledefrance-mobilites.fr/titres-et-tarifs/tarifs-solidarite"],
     [/\bCPF\b/i, "🎓 Mon compte formation", "https://www.moncompteformation.gouv.fr/"],
-    [/NEPH|ANTS/i, "🚗 ANTS permis", "https://permisdeconduire.ants.gouv.fr/"],
+    [/NEPH|ANTS|permis de conduire/i, "🚗 ANTS permis", "https://permisdeconduire.ants.gouv.fr/"],
     [/code de la route|test de code|\bcode\b.*score|permis/i, "🚗 En Voiture Simone", "https://www.envoituresimone.com/"],
     [/impôts|déclarer ses revenus|chèque énergie/i, "🏛 impots.gouv", "https://www.impots.gouv.fr/accueil"],
-    [/figura/i, "🎬 Figurants.com", "https://www.figurants.com/"],
+    [/figura(nt|tion)/i, "🎬 Figurants.com", "https://www.figurants.com/"],
     [/droits|aides?\b|mutuelle|FSL|frais bancaires/i, "📂 Mes droits & argent", "https://claude.ai/artifact/H3WJfF6YSGPMtRS21vbPtj"],
     [/supabase/i, "⚙️ Supabase", "https://supabase.com/dashboard"],
     [/cloudflare/i, "⚙️ Cloudflare", "https://dash.cloudflare.com/"],
@@ -338,13 +338,25 @@
     [/coiffeur/i, "✂️ Planity (coiffeurs)", "https://www.planity.com/"],
     [/laverie/i, "🔎 Laveries à vendre (Leboncoin)", "https://www.leboncoin.fr/recherche?category=1&text=laverie"]
   ];
+  // 29/12 : mots entiers seulement (« désodorisants » n'est pas ANTS, « café » n'est pas CAF, « installer » n'est pas Insta). \b ne connaît pas les accents.
+  var LET = /[0-9A-Za-zÀ-ÖØ-öø-ÿœŒ]/;
+  function motEntier(re, txt) {
+    var g = new RegExp(re.source, "gi"), m;
+    while ((m = g.exec(txt))) {
+      var fin = txt.slice(m.index + m[0].length).replace(/^(es|er|s|x|r)(?![0-9A-Za-zÀ-ÖØ-öø-ÿœŒ])/i, "");
+      if (!(m.index && LET.test(txt[m.index - 1]) && LET.test(m[0][0])) && !(LET.test(m[0].slice(-1)) && fin && LET.test(fin[0]))) return true;
+      g.lastIndex = m.index + 1;
+    }
+    return false;
+  }
+  function lienPropre(l) { return typeof l === "string" ? { label: l.replace(/^https?:\/\/(www\.)?/, "").split("/")[0], url: l } : l; }
   function liensAuto(t) {
     var f = t.fiche || {}, morceaux = [t.titre, t.resume, t.note];
     ["mini", "pourquoi", "gain", "deja", "etapes", "materiel"].forEach(function (k) { morceaux = morceaux.concat(liste(f[k])); });
     var txt = morceaux.join(" \n "), vus = {}, res = [];
-    liste(f.liens).forEach(function (l) { vus[l.url] = 1; });
+    liste(f.liens).map(lienPropre).forEach(function (l) { vus[l.url] = 1; });
     function ajoute(label, url) { if (!vus[url]) { vus[url] = 1; res.push({ label: label, url: url }); } }
-    RESSOURCES.forEach(function (r) { if (r[0].test(txt)) ajoute(r[1], r[2].replace(/^GMAIL/, "https://mail.google.com/mail/?authuser=" + q(C.compte))); });
+    RESSOURCES.forEach(function (r) { if (motEntier(r[0], txt)) ajoute(r[1], r[2].replace(/^GMAIL/, "https://mail.google.com/mail/?authuser=" + q(C.compte))); });
     (txt.match(/https?:\/\/[^\s<>"'«»)]+/g) || []).forEach(function (u) {
       u = u.replace(/[.,;:]+$/, ""); var h = u.replace(/^https?:\/\//, "").split("/")[0];
       ajoute((/^(localhost|127\.)/.test(h) ? "💻 " : "🔗 ") + h, u);
@@ -353,7 +365,65 @@
   }
   function ficheVide(t) { var f = t.fiche || {}; return !["pourquoi", "gain", "deja", "etapes", "materiel", "html", "textes", "liens"].some(function (k) { return f[k] && f[k].length; }); }
   function liste(x) { return x == null || x === "" ? [] : [].concat(x); }
+  // ---------- 29/12 : fiche simple (choix d'Adrien) : une phrase, un gros bouton, Fait / Pas maintenant, le reste sous « Plus » ----------
+  function ficheMC() { return String(C.page).indexOf("mc/") === 0; }
+  function sansHtml(x) { var d = el("div"); d.innerHTML = String(x || "").replace(/</g, "&lt;").replace(/&lt;(\/?(b|i|em|strong|a|br)\b[^>]*)>/gi, " "); return d.textContent.replace(/\s+/g, " ").trim(); }
+  function action(t) {
+    var f = t.fiche || {}, ok = function (u) { return /^(https?:|mailto:|sms:|tel:|[\w./-]+\.html)/i.test(u || "") && !/^https?:\/\/(localhost|127\.)/.test(u); }, x = liste(f.textes)[0], l;
+    if (f.action && ok(f.action.url)) return { label: f.action.label || "Ouvrir", url: f.action.url };
+    if (x && typeof x === "object") {
+      if (x.wa != null) return { label: "Envoyer sur WhatsApp", url: "https://wa.me/" + x.wa + "?text=" + q(x.texte || "") };
+      if (x.sms != null) return { label: "Envoyer le SMS", url: "sms:" + x.sms + "?&body=" + q(x.texte || "") };
+      if (x.gmail) return { label: "Ouvrir le mail prêt", url: "https://mail.google.com/mail/?authuser=" + q(C.compte) + "&view=cm&fs=1&to=" + q(x.gmail.to) + "&su=" + q(x.gmail.sujet) + "&body=" + q(x.texte || "") };
+      if (x.mail) return { label: "Ouvrir le mail prêt", url: "mailto:" + (x.mail.to || "") + "?subject=" + q(x.mail.sujet) + "&body=" + q(x.texte || "") };
+      if (x.ig) return { label: "Copier et ouvrir Instagram", url: "https://ig.me/m/" + x.ig, copie: x.texte || "" };
+    }
+    l = liste(f.liens).map(lienPropre).filter(function (y) { return y && ok(y.url); })[0];
+    // une version mini parle d'autre chose que le lien → pas de gros bouton trompeur
+    if (l && f.mini) { var mi = sansHtml(f.mini).toLowerCase(); if (!(sansHtml(l.label).toLowerCase().match(/[0-9a-zà-ÿœ]{4,}/g) || []).some(function (w) { return mi.indexOf(w) >= 0; })) return null; }
+    if (l) { var n = sansHtml(l.label).replace(/^[^0-9A-Za-zÀ-ÿ]+/, ""); return { label: /^(ouvrir|voir|faire|chercher|installer|remplir|lire|écrire|choisir|noter|réserver|envoyer|déposer|acheter|appeler|créer|trier|essayer|tester) /i.test(n) && n.length <= 32 ? n : n && n.length <= 24 ? "Ouvrir " + n.replace(/^page /i, "la page ") : "Ouvrir la page", url: l.url }; }
+    return null;
+  }
+  function iso(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  // « Pas maintenant » : demain, lundi prochain, ou congélateur. fiche.pas_avant = l'accueil ne la propose pas avant ce jour.
+  function reporter(t, quand) {
+    if (t.allege) return completer(t, function () { reporter(t, quand); });
+    var f0 = t.fiche || {}, e0 = t.echeance || "", f = {}, ch, d = new Date(); for (var k in f0) f[k] = f0[k];
+    if (quand === "gel") { f.congele = true; delete f.pas_avant; ch = { fiche: f }; }
+    else {
+      d.setDate(d.getDate() + (quand === "demain" ? 1 : (8 - d.getDay()) % 7 || 7)); f.pas_avant = iso(d); ch = { fiche: f };
+      if (e0 && String(e0).slice(0, 10) < jour()) ch.echeance = f.pas_avant; // une date encore valable ne bouge jamais
+    }
+    muet = true; changerTache(t, ch);
+    toast(quand === "gel" ? "Gardée au congélateur" : quand === "demain" ? "À demain" : "À lundi", false, { label: "Annuler", fn: function () { var r = { fiche: f0 }; if (ch.echeance) r.echeance = e0; changerTache(t, r); } });
+  }
+  function corpsSimple(t, surQG) {
+    var f = t.fiche || {}, p = C.projets[t.projet] || { nom: t.projet }, a = action(t), et = liste(f.etapes), fait = t.statut === "fait";
+    var phrase = sansHtml(f.mini || t.resume || et[0] || ""), page = p.url && surQG ? urlTache(t) : "";
+    var c = '<div class="qf">' + (phrase ? '<p class="qf-ph">' + esc(phrase) + "</p>" : "");
+    if (a) c += '<a class="qf-go" target="_blank" rel="noopener" href="' + esc(a.url) + '"' + (a.copie ? ' data-qf-copie="' + esc(a.copie) + '"' : "") + ">" + esc(a.label) + "</a>";
+    else if (page && !f.mini) c += '<a class="qf-go" href="' + esc(page) + '">Ouvrir la page</a>';
+    c += '<div class="qf-duo"><button type="button" class="qf-b" data-s="' + (fait ? "a_faire" : "fait") + '">' + (fait ? "Remettre à faire" : "Fait") + '</button><button type="button" class="qf-b" data-qf-pm aria-expanded="false">Pas maintenant</button></div>'
+      + '<div class="qf-pm" hidden><button type="button" data-r="demain">Demain</button><button type="button" data-r="semaine">La semaine prochaine</button><button type="button" data-r="gel">Plus tard, sans date</button></div>';
+    var ti = function (x) { return '<p class="qf-t">' + x + "</p>"; }, ul = function (l) { return "<ul>" + l.map(function (e) { return "<li>" + e + "</li>"; }).join("") + "</ul>"; }, r = "";
+    if (et.length) r += ti("Étapes") + "<ol>" + et.map(function (e) { return "<li>" + e + "</li>"; }).join("") + "</ol>";
+    if (f.mini && t.resume) r += ti("À savoir") + "<p>" + esc(t.resume) + "</p>";
+    if (f.pourquoi) r += ti("Pourquoi") + "<p>" + esc(f.pourquoi) + "</p>";
+    if (f.gain) r += ti("Ce que ça rapporte") + "<p>" + esc(f.gain) + "</p>";
+    if (liste(f.deja).length) r += ti("Déjà fait") + ul(liste(f.deja));
+    if (liste(f.materiel).length) r += ti("Matériel") + ul(liste(f.materiel));
+    if (f.html) r += '<div class="qk-html">' + f.html + "</div>";
+    liste(f.textes).forEach(function (x) { if (typeof x === "string") x = { texte: x }; r += ti(esc(x.titre || "Texte prêt")) + '<pre class="qk-texte">' + esc(x.texte) + '</pre><div class="qk-acts">' + boutonsTexte(x) + "</div>"; });
+    var lk = liste(f.liens).map(lienPropre).concat(liensAuto(t)).map(function (l) { return '<a target="_blank" rel="noopener" href="' + esc(l.url) + '">' + esc(sansHtml(l.label).replace(/^[^0-9A-Za-zÀ-ÿ]+/, "") || l.url) + "</a>"; });
+    (t.liens || []).forEach(function (k) { var pp = C.projets[k]; if (pp && k !== t.projet) lk.push('<a href="' + esc(pp.url) + '">Fait avancer : ' + esc(pp.nom) + "</a>"); });
+    if (page) lk.push('<a href="' + esc(page) + '">Page ' + esc(p.nom) + "</a>");
+    if (lk.length) r += ti("Liens") + '<div class="qf-lk">' + lk.join("") + "</div>";
+    r += ti("Note") + '<textarea class="qk-note" aria-label="Note" placeholder="Réponse reçue, payé le… Enregistrée toute seule.">' + esc(t.note) + "</textarea>";
+    r += ti("Où ça en est") + '<div class="qf-st">' + [["attente", "J'attends"], ["bloque", "Bloqué"], t.statut === "a_faire" && !congele(t) ? 0 : congele(t) ? ["congele", "Réveiller"] : ["a_faire", "À faire"]].filter(Boolean).map(function (x) { return '<button type="button" class="qf-b" data-s="' + x[0] + '" aria-pressed="' + (x[0] === t.statut) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    return c + '<details class="qf-plus"><summary>Plus</summary><div class="qf-r">' + r + "</div></details></div>";
+  }
   function corpsFiche(t, surQG) {
+    if (!ficheMC()) return corpsSimple(t, surQG);
     var f0 = t.fiche || {}, f = {}, p = C.projets[t.projet] || { nom: t.projet };
     for (var k in f0) f[k] = f0[k];
     ["deja", "etapes", "materiel", "textes", "liens"].forEach(function (k) { f[k] = liste(f0[k]); });
@@ -379,13 +449,18 @@
   function brancherFiche(d, t, apres) {
     var cb = $(".qk-fait", d); if (cb) { cb.onclick = function (e) { e.stopPropagation(); };
       cb.onchange = function () { changerTache(t, { statut: cb.checked ? "fait" : "a_faire" }); if (cb.checked) bravoPetit(); }; }
-    $$(".qk-chs button", d).forEach(function (b) {
+    $$(".qk-chs button, .qf-b[data-s]", d).forEach(function (b) {
       b.onclick = function (e) {
         e.preventDefault(); var s = b.dataset.s;
         if (apres) { apres(s); return; }
         appliquer(t, s);
       };
     });
+    var pm = $("[data-qf-pm]", d), pz = $(".qf-pm", d);
+    if (pm) pm.onclick = function (e) { e.preventDefault(); pz.hidden = !pz.hidden; pm.setAttribute("aria-expanded", !pz.hidden); };
+    if (pz) $$("button", pz).forEach(function (b) { b.onclick = function (e) { e.preventDefault(); if (apres) fermer(); reporter(t, b.dataset.r); }; });
+    var pl = $(".qf-plus", d); if (pl) pl.addEventListener("toggle", function (e) { e.stopPropagation(); $("summary", pl).textContent = pl.open ? "Moins" : "Plus"; });
+    var go = $("[data-qf-copie]", d); if (go) go.onclick = function () { navigator.clipboard && navigator.clipboard.writeText(go.dataset.qfCopie); };
     var no = $(".qk-note", d), tm;
     var envoiNote = function () { clearTimeout(tm); if (no.value === (t.note || "")) { toast("Enregistré ✓"); return; } t.note = no.value; majLocale(t); envoyer({ action: "tache", tache: { id: t.id, note: no.value }, par: "page " + C.page }); };
     if (no) { no.oninput = function () { clearTimeout(tm); tm = setTimeout(envoiNote, 1500); }; no.onblur = envoiNote; }
@@ -675,7 +750,7 @@
       ["9 h 30", "🧥", "Point ADN", "Vérifie que le Suivi ADN se met à jour, fait le récap de la semaine et les rappels.", "💻 Mac allumé", "on"],
       ["10 h", "🧰", "Agent de veille GitHub + IA", "Écrit « ce que ça change pour toi » (nouveautés Claude/ChatGPT) dans l'onglet 🤖 IA. Cherche sur GitHub le top 5 de la semaine pour Claude, Mac, iPhone, tes business et toi, lit le code, et range chaque outil dans 🧰 Outils avec sa fiche : à quoi ça sert, comment, verdict ✅/⚠️/❌. Revérifie aussi les anciens (mis à jour ? abandonnés ?). N'installe rien sans ton OK.", "QG « 🧰 Outils »", "on"]]],
     ["Chaque dimanche", [
-      ["20 h", "💛", "Liste Po", "Les nouveaux messages de Po deviennent des idées dans l’onglet 💛 Po du QG.", "💻 Mac allumé", "on"]]],
+      ["20 h", "💛", "Liste Po", "Ce que Po montre ou demande dans ses nouveaux messages s’ajoute à la page « Ses envies ».", "💻 Mac allumé", "on"]]],
     ["Chaque mois", [
       ["Le 1er", "🔎", "Contrôle du site Mauvais Cabots", "Pages, Google, visibilité : un point court.", "💻 Mac allumé", "on"]]],
     ["En continu", [
@@ -798,7 +873,8 @@
   function feuilleFiche(t) {
     if (t.allege) return completer(t, feuilleFiche);
     var p = C.projets[t.projet] || { nom: t.projet }, box = el("div", "qk-ff");
-    box.innerHTML = '<p class="qk-kick"><span>' + (EMO[t.projet] || "•") + "</span>" + esc(p.nom) + "</p><h3>" + esc(t.titre) + "</h3>" + corpsFiche(t, true);
+    if (!ficheMC()) box.classList.add("qf-f");
+    box.innerHTML = '<p class="qk-kick">' + (ficheMC() ? "<span>" + (EMO[t.projet] || "•") + "</span>" : "") + esc(p.nom) + "</p><h3>" + esc(t.titre) + "</h3>" + corpsFiche(t, true);
     feuille(box);
     brancherFiche(box, t, function (s) {
       fermer();
@@ -1064,7 +1140,7 @@
     ZONE = document.getElementById("qk-zone");
     if (!ZONE) { ZONE = el("div"); ZONE.id = "qk-zone"; ZONE.dataset.qkAuto = "1"; var b = $(".qk-bar", MAIN); b.parentNode.insertBefore(ZONE, b.nextSibling); }
     window.QK = { cfg: C, etat: function () { return ETAT; }, envoyer: envoyer, changerTache: changerTache, majLocale: majLocale, rendre: function () { rendre(); },
-      ouvrirFiche: feuilleFiche, liens: function (t) { return liste((t.fiche || {}).liens).concat(liensAuto(t)); } };
+      ouvrirFiche: feuilleFiche, action: action, reporter: reporter, liens: function (t) { return liste((t.fiche || {}).liens).map(lienPropre).concat(liensAuto(t)); } };
     ETAT = lsGet(cleCache()) || lsGet("cache_" + C.cle) || ETAT; DOCS = lsGet(cleDocs()) || lsGet("docs_" + C.cle); PRET = true;
     if (!MAIN.__qk) { MAIN.__qk = 1; suivreChamps(MAIN); }
     visee = null; rendre(); vider(); chargerDocs();

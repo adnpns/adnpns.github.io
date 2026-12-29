@@ -609,3 +609,26 @@ html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli>:not(summary){margin-left:1
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli .r,html.qk.qk-mo:not(.qk-pv):not(.qk-mc) details.et-pli .bloc{background:#111113!important}
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #et section.plie{margin-bottom:0}
 html.qk.qk-mo:not(.qk-pv):not(.qk-mc) #im section.rien{margin:0 0 10px}
+
+/* ---------- 29/12 : fiche simple, sombre premium (choix d'Adrien : « B dans les fiches ») ---------- */
+.qf{color:#fff;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
+.qf p,.qf li,.qf a,.qf button,.qf summary,.qf textarea{font-family:inherit!important}
+.qf-ph{font-size:18px!important;line-height:1.38!important;color:#d2d2d8!important;margin:0 0 22px!important;text-wrap:pretty}
+.qf a.qf-go{display:flex;align-items:center;justify-content:center;min-height:62px;padding:10px 16px;box-sizing:border-box;border-radius:16px;background:#ff7a33!important;color:#1d0b02!important;font-size:19px;font-weight:700;text-align:center;text-decoration:none!important;border:0}
+.qf-duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.qf-duo button,.qf-pm button,.qf-st button{min-height:58px;border-radius:16px;border:1px solid #ffffff30;background:transparent;color:#fff;font-size:17px;font-weight:600;cursor:pointer;padding:6px 8px}
+.qf-pm{display:grid;gap:8px;margin-top:10px}.qf-pm[hidden]{display:none}.qf-pm button{min-height:52px;background:#ffffff14;border:0}
+.qf-duo button[aria-expanded=true]{background:#fff;color:#111}
+details.qf-plus,details.qf-plus[open]{margin:6px 0 0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}
+.qf-plus>summary{list-style:none;min-height:48px;display:flex!important;align-items:center;justify-content:center;font-size:16px!important;font-weight:500!important;color:#c4c4cb!important;cursor:pointer;padding:0!important}
+.qf-plus>summary::-webkit-details-marker{display:none}.qf-plus>summary:before,.qf-plus>summary:after{content:none!important}
+.qf-r{font-size:16px;line-height:1.4;overflow-wrap:anywhere}.qf-r p{margin:0;color:#e6e6ea}
+.qf-r .qf-t{font-size:14px;font-weight:600;color:#a9a9b1;margin:20px 0 6px}.qf-r .qf-t:first-child{margin-top:4px}
+.qf-r ol,.qf-r ul{margin:0;padding-left:22px}.qf-r li{padding:5px 0;color:#e6e6ea}
+.qf-lk a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;color:#fff!important;text-decoration:none!important;border-bottom:1px solid #ffffff1c}.qf-lk a:last-child{border:0}.qf-lk a:after{content:"›";color:#8e8e97}
+.qf-r textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:12px;border:0!important;border-radius:12px;background:#ffffff14!important;color:#fff!important;font-size:16px}.qf-r textarea::placeholder{color:#a9a9b1}
+.qf-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.qf-st button{min-height:48px;font-size:15px}.qf-st button[aria-pressed=true]{background:#fff;color:#111}
+.qf button:focus-visible,.qf a:focus-visible,.qf summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+html.qk:not(.qk-mc):not(.x):not(.y):not(.z) .qk-pn:has(.qf-f){background:radial-gradient(130% 420px at 100% 0,#f2722b55,transparent 62%),#151518!important;border:1px solid #ffffff1f!important}
+.qk-pn .qf-f .qk-kick{color:#ff9a5c!important;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;margin:4px 50px 0 0}
+.qk-pn .qf-f h3{font-family:-apple-system,BlinkMacSystemFont,sans-serif!important;font-size:33px!important;font-weight:600!important;letter-spacing:-.035em!important;line-height:1.06!important;margin:44px 0 14px!important;color:#fff;text-wrap:balance}
