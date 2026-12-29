@@ -419,7 +419,7 @@
     if (page) lk.push('<a href="' + esc(page) + '">Page ' + esc(p.nom) + "</a>");
     if (lk.length) r += ti("Liens") + '<div class="qf-lk">' + lk.join("") + "</div>";
     r += ti("Note") + '<textarea class="qk-note" aria-label="Note" placeholder="Réponse reçue, payé le… Enregistrée toute seule.">' + esc(t.note) + "</textarea>";
-    r += ti("Où ça en est") + '<div class="qf-st">' + [["attente", "J'attends"], ["bloque", "Bloqué"], t.statut === "a_faire" && !congele(t) ? 0 : congele(t) ? ["congele", "Réveiller"] : ["a_faire", "À faire"]].filter(Boolean).map(function (x) { return '<button type="button" class="qf-b" data-s="' + x[0] + '" aria-pressed="' + (x[0] === t.statut) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    r += ti("Où ça en est") + '<div class="qf-st" role="group" aria-label="Où ça en est">' + [["attente", "J'attends"], ["bloque", "Bloqué"], t.statut === "a_faire" && !congele(t) ? 0 : congele(t) ? ["congele", "Réveiller"] : ["a_faire", "À faire"]].filter(Boolean).map(function (x) { return '<button type="button" class="qf-b" data-s="' + x[0] + '" aria-pressed="' + (x[0] === t.statut || x[0] === "congele") + '">' + x[1] + "</button>"; }).join("") + "</div>";
     return c + '<details class="qf-plus"><summary>Plus</summary><div class="qf-r">' + r + "</div></details></div>";
   }
   function corpsFiche(t, surQG) {
@@ -519,19 +519,21 @@
   function couper(s, n) { s = String(s || "").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; }
 
   // ---------- feuille : un panneau qui monte du bas (fiche, idée, projets, choix) ----------
-  var OV = null;
+  var OV = null, AVANT = null;
   function feuille(contenu, apres) {
-    fermer();
+    fermer(); AVANT = document.activeElement;
     OV = el("div", "qk-ov"); OV.innerHTML = '<div class="qk-pn" role="dialog" aria-modal="true"><button class="qk-x" aria-label="Fermer">✕</button><div class="qk-pc"></div></div>';
     var pc = $(".qk-pc", OV); if (typeof contenu === "string") pc.innerHTML = contenu; else pc.appendChild(contenu);
     OV.onclick = function (e) { if (e.target === OV) fermer(); }; $(".qk-x", OV).onclick = fermer;
     document.body.appendChild(OV); document.documentElement.classList.add("qk-bloque");
+    var h3 = $("h3", pc), pn = $(".qk-pn", OV); if (h3) { h3.id = "qk-pn-titre"; pn.setAttribute("aria-labelledby", h3.id); } // 29/12 : nom et focus du panneau
+    pn.tabIndex = -1; pn.style.outline = "none"; pn.focus({ preventScroll: true });
     requestAnimationFrame(function () { if (OV) OV.classList.add("on"); });
     if (apres) apres(pc);
     return pc;
   }
   function fermer() {
-    if (!OV) return; OV.remove(); OV = null; document.documentElement.classList.remove("qk-bloque");
+    if (!OV) return; OV.remove(); OV = null; if (AVANT && AVANT.isConnected && AVANT.focus) AVANT.focus({ preventScroll: true }); AVANT = null; document.documentElement.classList.remove("qk-bloque");
     if (C && C.vue === "qg" && /^#t-/.test(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") fermer(); });

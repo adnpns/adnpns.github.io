@@ -628,7 +628,7 @@ details.qf-plus,details.qf-plus[open]{margin:6px 0 0!important;padding:0!importa
 .qf-lk a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;color:#fff!important;text-decoration:none!important;border-bottom:1px solid #ffffff1c}.qf-lk a:last-child{border:0}.qf-lk a:after{content:"›";color:#8e8e97}
 .qf-r textarea{display:block;width:100%;box-sizing:border-box;min-height:64px;padding:12px;border:0!important;border-radius:12px;background:#ffffff14!important;color:#fff!important;font-size:16px}.qf-r textarea::placeholder{color:#a9a9b1}
 .qf-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}.qf-st button{min-height:48px;font-size:15px}.qf-st button[aria-pressed=true]{background:#fff;color:#111}
-.qf button:focus-visible,.qf a:focus-visible,.qf summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.qf button:focus-visible,.qf a:focus-visible,.qf summary:focus-visible,.qf textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
 html.qk:not(.qk-mc):not(.x):not(.y):not(.z) .qk-pn:has(.qf-f){background:radial-gradient(130% 420px at 100% 0,#f2722b55,transparent 62%),#151518!important;border:1px solid #ffffff1f!important}
 .qk-pn .qf-f .qk-kick{color:#ff9a5c!important;font-size:16px;font-weight:600;letter-spacing:0;text-transform:none;margin:4px 50px 0 0}
 .qk-pn .qf-f h3{font-family:-apple-system,BlinkMacSystemFont,sans-serif!important;font-size:33px!important;font-weight:600!important;letter-spacing:-.035em!important;line-height:1.06!important;margin:44px 0 14px!important;color:#fff;text-wrap:balance}
