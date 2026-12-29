@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>Mauvais Cabots, les désodorisants</title>
+<style>
+:root{--ink:#1e1a16;--paper:#f0ebe5;--fond:#ddd8d0;--red:#d60702}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--ink);font:16px/1.5 "Courier New",Courier,monospace}
+main{max-width:1120px;margin:0 auto;padding:36px 16px 48px}
+h1{font-size:clamp(26px,7vw,44px);line-height:1.12;margin:0 0 12px}
+header p{margin:0 0 28px;max-width:34em}
+.g{display:flex;flex-wrap:wrap;justify-content:center;gap:36px 20px}
+.m{text-align:center;flex:0 1 340px;min-width:250px}.m img{width:100%;height:auto;display:block}
+h2{font-size:20px;margin:4px 0 0}.m p{margin:2px 0 0;font-size:15px}
+.v{display:flex;gap:6px;margin:12px auto 0;max-width:340px}
+button,select,textarea,input{font:inherit;color:inherit;border:1.5px solid var(--ink);border-radius:0;background:transparent}
+.v button{flex:1;min-height:46px;padding:0 4px;font-size:15px;white-space:nowrap;cursor:pointer}
+.v button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+form{max-width:560px;margin:56px auto 0;display:grid;gap:20px}
+label{display:grid;gap:6px;font-weight:700}
+select,input,textarea{width:100%;min-height:48px;padding:10px 12px;background:var(--paper);font-size:16px;font-weight:400}
+.e{min-height:56px;background:var(--red);border-color:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.c{min-height:46px;cursor:pointer}
+#msg{margin:0;min-height:1.5em}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style></head><body><main>
+<header><h1>Lequel tu accroches ?</h1><p>Sept désodorisants Mauvais Cabots. Réponds vite, sans réfléchir, puis envoie tes réponses à Adrien.</p></header>
+<div class="g"><section class="m" data-n="Cuvée du matin"><img src="1.jpg" alt="Désodorisant Cuvée du matin" width="900" height="980" loading="lazy"><h2>Cuvée du matin</h2><p>Eau de toilette</p><div class="v" role="group" aria-label="Ton avis sur Cuvée du matin"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Chien mouillé"><img src="2.jpg" alt="Désodorisant Chien mouillé" width="900" height="980" loading="lazy"><h2>Chien mouillé</h2><p>Eau de parfum</p><div class="v" role="group" aria-label="Ton avis sur Chien mouillé"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Cou de chien"><img src="3.jpg" alt="Désodorisant Cou de chien" width="900" height="980" loading="lazy"><h2>Cou de chien</h2><p>La meilleure odeur du monde</p><div class="v" role="group" aria-label="Ton avis sur Cou de chien"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Vous portez quoi ?"><img src="4.jpg" alt="Désodorisant Vous portez quoi ?" width="900" height="980" loading="lazy"><h2>Vous portez quoi ?</h2><p>Au dos : « Très belle note de&nbsp;poulet.&nbsp;»</p><div class="v" role="group" aria-label="Ton avis sur Vous portez quoi ?"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Cul de Paris"><img src="5.jpg" alt="Désodorisant Cul de Paris" width="900" height="980" loading="lazy"><h2>Cul de Paris</h2><div class="v" role="group" aria-label="Ton avis sur Cul de Paris"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Le rond rouge"><img src="6.jpg" alt="Désodorisant Le rond rouge" width="900" height="980" loading="lazy"><h2>Le rond rouge</h2><div class="v" role="group" aria-label="Ton avis sur Le rond rouge"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section><section class="m" data-n="Le rond beige"><img src="7.jpg" alt="Désodorisant Le rond beige" width="900" height="980" loading="lazy"><h2>Le rond beige</h2><div class="v" role="group" aria-label="Ton avis sur Le rond beige"><button type="button">J’adore</button><button type="button">Pas mal</button><button type="button">Bof</button></div></section></div>
+<form id="f">
+<label>Ton prénom<input id="nom" autocomplete="given-name"></label>
+<label>Si tu n’en gardais qu’un<select id="fav"><option value="">Choisis</option><option>Cuvée du matin</option><option>Chien mouillé</option><option>Cou de chien</option><option>Vous portez quoi ?</option><option>Cul de Paris</option><option>Le rond rouge</option><option>Le rond beige</option></select></label>
+<label>Tu le paierais combien ?<select id="prix"><option value="">Choisis</option><option>5 €</option><option>8 €</option><option>10 €</option><option>12 € ou plus</option><option>Je ne l’achèterais pas</option></select></label>
+<label>Un truc à changer, une meilleure blague ?<textarea id="idee" rows="4"></textarea></label>
+<button class="e">Envoyer sur WhatsApp</button>
+<button class="c" type="button" id="cop">Copier mes réponses</button>
+<p id="msg" role="status"></p>
+</form></main>
+<script>
+var K='mc-deso',S={};try{S=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+S.v=S.v||{};var ids=['nom','fav','prix','idee'],$=function(i){return document.getElementById(i)};
+function save(){ids.forEach(function(i){S[i]=$(i).value});try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+ids.forEach(function(i){if(S[i])$(i).value=S[i];$(i).addEventListener('input',save)});
+document.querySelectorAll('.m').forEach(function(m){var n=m.dataset.n,b=m.querySelectorAll('button');
+function p(){b.forEach(function(x){x.setAttribute('aria-pressed',S.v[n]===x.textContent)})}
+b.forEach(function(x){x.onclick=function(){S.v[n]=S.v[n]===x.textContent?undefined:x.textContent;p();save()}});p()});
+function texte(){save();var t=['Désodorisants, avis de '+(S.nom.trim()||'(sans prénom)')];
+document.querySelectorAll('.m').forEach(function(m){t.push(m.dataset.n+' : '+(S.v[m.dataset.n]||'pas de réponse'))});
+if(S.fav)t.push('Préféré : '+S.fav);if(S.prix)t.push('Prix : '+S.prix);if(S.idee.trim())t.push('Idée : '+S.idee.trim());return t.join('\n')}
+$('f').onsubmit=function(e){e.preventDefault();if(!Object.keys(S.v).some(function(k){return S.v[k]})){$('msg').textContent='Donne au moins un avis avant d’envoyer.';return}
+location.href='https://wa.me/?text='+encodeURIComponent(texte())};
+$('cop').onclick=function(){var t=texte();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){$('msg').textContent='Copié. Colle-le dans un message à Adrien.'},function(){$('msg').textContent=t;$('msg').style.whiteSpace='pre-wrap'})};
+</script></body></html>
